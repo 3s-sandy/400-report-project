@@ -1,0 +1,5204 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2月客服中心月报 - 数据看板</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.0.0"></script>
+    <style>
+        html {
+            scroll-behavior: smooth;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background: #f4f6fb;
+            min-height: 100vh;
+            padding: 14px;
+            color: #1a365d;
+        }
+
+        .page {
+            display: grid;
+            grid-template-columns: minmax(0, 230px) minmax(0, 1fr);
+            gap: 16px;
+            width: 100%;
+            max-width: 1600px;
+            margin: 0 auto;
+            align-items: start;
+        }
+
+        .toc {
+            position: sticky;
+            top: 14px;
+            align-self: start;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .toc-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .toc-group.collapsible .toc-card {
+            position: relative;
+            padding-right: 36px;
+        }
+
+        .toc-toggle {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 18px;
+            height: 18px;
+            border: none;
+            background: transparent;
+            color: #6b7280;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            transition: transform 0.2s ease, color 0.2s ease;
+        }
+
+        .toc-group.open .toc-toggle {
+            transform: translateY(-50%) rotate(90deg);
+            color: #17375e;
+        }
+
+        .toc-title {
+            font-size: 14px;
+            letter-spacing: 1px;
+            font-weight: 700;
+            color: #1a365d;
+            text-transform: uppercase;
+        }
+
+        .toc-card {
+            display: block;
+            background: #ffffff;
+            border-radius: 12px;
+            padding: 12px 14px;
+            box-shadow: 0 4px 12px rgba(26, 54, 93, 0.12);
+            color: #1a365d;
+            text-decoration: none;
+            border: 1px solid transparent;
+            transition: all 0.2s ease;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .toc-card span {
+            display: block;
+            font-size: 11px;
+            color: #6b7280;
+            margin-top: 4px;
+            font-weight: 500;
+        }
+
+        .toc-card:hover {
+            transform: translateY(-2px);
+            border-color: #cbd5e0;
+        }
+
+        .toc-card.active {
+            background: #1a365d;
+            color: #fff;
+        }
+
+        .toc-card.active span {
+            color: #cbd5e0;
+        }
+
+        .toc-submenu {
+            display: grid;
+            gap: 6px;
+            padding-left: 12px;
+            max-height: 0;
+            overflow: hidden;
+            opacity: 0;
+            transition: max-height 0.25s ease, opacity 0.2s ease;
+        }
+
+        .toc-group.open .toc-submenu {
+            max-height: 180px;
+            opacity: 1;
+        }
+
+        .toc-subcard {
+            display: block;
+            padding: 8px 12px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.75);
+            border: 1px solid #d9e3ef;
+            color: #425466;
+            text-decoration: none;
+            font-size: 12px;
+            font-weight: 600;
+            transition: all 0.2s ease;
+        }
+
+        .toc-subcard:hover {
+            transform: translateX(2px);
+            border-color: #b7c6d8;
+            color: #17375e;
+        }
+
+        .analysis-sub-anchor {
+            scroll-margin-top: 20px;
+            height: 0;
+        }
+
+        .content {
+            display: block;
+            width: 100%;
+            min-width: 0;
+        }
+
+        .container {
+            display: block;
+            width: 100%;
+            min-width: 0;
+            max-width: 100%;
+            margin: 0;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #1a365d 0%, #2c5282 50%, #3b4e7a 100%);
+            color: white;
+            padding: 24px 26px;
+            border-radius: 15px;
+            margin-bottom: 18px;
+            box-shadow: 0 8px 22px rgba(0, 0, 0, 0.24);
+        }
+
+        .section-block {
+            background: #ffffff;
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 24px;
+            box-shadow: 0 8px 24px rgba(26, 54, 93, 0.08);
+        }
+
+        .section-header {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            margin-bottom: 14px;
+        }
+
+        .section-header h2 {
+            font-size: 20px;
+            color: #1a365d;
+        }
+
+        .section-header p {
+            font-size: 13px;
+            color: #4a5568;
+        }
+
+        .main-layout {
+            display: block;
+            width: 100%;
+            min-width: 0;
+        }
+
+        .sidebar {
+            display: none;
+        }
+
+        .content-area {
+            display: block;
+            width: 100%;
+            min-width: 0;
+            max-width: 100%;
+        }
+
+        .chapter-title {
+            display: none;
+        }
+
+        .section-anchor {
+            scroll-margin-top: 20px;
+        }
+
+        .header h1 {
+            font-size: 30px;
+            margin-bottom: 8px;
+        }
+
+        .header .subtitle {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+        }
+
+        .stat-card .title {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 10px;
+            font-weight: 500;
+        }
+
+        .stat-card .value {
+            font-size: 36px;
+            font-weight: bold;
+            color: #1a365d;
+            margin-bottom: 5px;
+        }
+
+        .stat-card .percentage {
+            font-size: 14px;
+            color: #888;
+        }
+
+        .escalation-trend {
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px solid #e2e8f0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .escalation-trend .trend-label {
+            font-size: 12px;
+            color: #666;
+        }
+
+        .escalation-trend .trend-value {
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .escalation-trend .trend-value.up {
+            color: #48bb78;
+        }
+
+        .escalation-trend .trend-value.down {
+            color: #e53e3e;
+        }
+
+        .trend-chart-container {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            margin-bottom: 25px;
+        }
+
+        .trend-chart-container h3 {
+            margin: 0 0 20px 0;
+            font-size: 18px;
+            color: #1a365d;
+        }
+
+        .trend-chart-container canvas {
+            max-height: 300px;
+        }
+
+        .trend-charts-wrapper {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        .trend-charts-wrapper .trend-chart-container:first-child {
+            grid-column: 1 / -1;
+        }
+
+        .progress-analysis-shell {
+            display: grid;
+            gap: 18px;
+            margin-bottom: 18px;
+        }
+
+        .progress-insight {
+            background: linear-gradient(180deg, #f7f9fc 0%, #eef3f8 100%);
+            border: 1px solid #dde6f0;
+            border-left: 4px solid #1f3d66;
+            border-radius: 14px;
+            padding: 18px 20px;
+            font-size: 14px;
+            line-height: 1.9;
+            color: #334155;
+            box-shadow: 0 8px 18px rgba(15, 23, 42, 0.05);
+        }
+
+        .progress-insight strong {
+            color: #1f3d66;
+        }
+
+        .progress-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 18px;
+        }
+
+        .progress-card {
+            background: #ffffff;
+            border: 1px solid #dbe5f0;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 8px 18px rgba(26, 54, 93, 0.08);
+        }
+
+        .complaint-pages-shell {
+            margin-top: 18px;
+            background: #ffffff;
+            border: 1px solid #dbe5f0;
+            border-radius: 18px;
+            padding: 20px;
+            box-shadow: 0 10px 24px rgba(26, 54, 93, 0.08);
+            scroll-margin-top: 20px;
+        }
+
+        .complaint-pages-nav {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 18px;
+        }
+
+        .complaint-page-chip {
+            border: 1px solid #c9d7e7;
+            background: #f8fbff;
+            color: #26466f;
+            border-radius: 999px;
+            padding: 9px 14px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .complaint-page-chip:hover {
+            border-color: #9eb6cf;
+            transform: translateY(-1px);
+        }
+
+        .complaint-page-chip.active {
+            background: #1f3d66;
+            border-color: #1f3d66;
+            color: #ffffff;
+            box-shadow: 0 8px 16px rgba(31, 61, 102, 0.2);
+        }
+
+        .complaint-page {
+            display: grid;
+            gap: 18px;
+        }
+
+        .complaint-page-hero {
+            background: linear-gradient(135deg, #17375e 0%, #244a7d 100%);
+            color: #ffffff;
+            border-radius: 16px;
+            padding: 20px;
+            display: grid;
+            grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+            gap: 16px;
+            align-items: start;
+        }
+
+        .complaint-page-hero h3 {
+            margin: 0 0 8px 0;
+            font-size: 24px;
+        }
+
+        .complaint-page-hero p {
+            margin: 0;
+            font-size: 13px;
+            line-height: 1.7;
+            color: rgba(255, 255, 255, 0.88);
+        }
+
+        .complaint-page-metrics {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px;
+        }
+
+        .complaint-page-metric {
+            background: rgba(255, 255, 255, 0.12);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            border-radius: 12px;
+            padding: 12px 14px;
+        }
+
+        .complaint-page-metric span {
+            display: block;
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.82);
+            margin-bottom: 6px;
+        }
+
+        .complaint-page-metric strong {
+            font-size: 24px;
+            line-height: 1.1;
+        }
+
+        .complaint-page-note {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+            font-size: 12px;
+            color: #52606d;
+        }
+
+        .complaint-page-table-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 16px;
+        }
+
+        .complaint-table-card {
+            background: #f8fbff;
+            border: 1px solid #dce7f3;
+            border-radius: 14px;
+            overflow: hidden;
+        }
+
+        .complaint-table-card h4 {
+            margin: 0;
+            padding: 14px 16px;
+            font-size: 15px;
+            color: #17375e;
+            border-bottom: 1px solid #dce7f3;
+            background: rgba(226, 236, 248, 0.6);
+        }
+
+        .complaint-table-wrap {
+            overflow-x: auto;
+        }
+
+        .complaint-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 560px;
+        }
+
+        .complaint-table th,
+        .complaint-table td {
+            padding: 11px 12px;
+            border-bottom: 1px solid #e6eef7;
+            text-align: left;
+            font-size: 12px;
+            color: #425466;
+            white-space: nowrap;
+        }
+
+        .complaint-table th {
+            font-size: 11px;
+            color: #6b7280;
+            background: #ffffff;
+        }
+
+        .complaint-table td strong {
+            color: #17375e;
+        }
+
+        .complaint-table tbody tr:hover {
+            background: rgba(226, 236, 248, 0.35);
+        }
+
+        .complaint-table-empty {
+            padding: 24px 16px;
+            font-size: 13px;
+            color: #6b7280;
+            text-align: center;
+        }
+
+        .dealer-issue-shell {
+            margin-bottom: 18px;
+        }
+
+        .dealer-issue-summary {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 14px;
+            margin-bottom: 16px;
+        }
+
+        .dealer-issue-summary-card {
+            background: #f8fbff;
+            border: 1px solid #dce7f3;
+            border-radius: 14px;
+            padding: 16px;
+        }
+
+        .dealer-issue-summary-card span {
+            display: block;
+            font-size: 12px;
+            color: #64748b;
+            margin-bottom: 8px;
+        }
+
+        .dealer-issue-summary-card strong {
+            font-size: 24px;
+            color: #17375e;
+            line-height: 1.1;
+        }
+
+        .dealer-issue-caption {
+            font-size: 12px;
+            color: #64748b;
+            margin-top: 4px;
+        }
+
+        .dealer-issue-current {
+            margin: 0 0 14px 0;
+            font-size: 14px;
+            color: #425466;
+        }
+
+        .dealer-issue-current strong {
+            color: #17375e;
+        }
+
+        .dealer-issue-problems {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            min-width: 280px;
+            white-space: normal;
+        }
+
+        .dealer-issue-problem {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 4px 8px;
+            border-radius: 999px;
+            background: #edf4ff;
+            color: #17375e;
+            font-size: 12px;
+            line-height: 1.4;
+        }
+
+        .dealer-issue-problem strong {
+            font-size: 11px;
+            color: #52606d;
+        }
+
+        .progress-card-header {
+            position: relative;
+            background: #1f3d66;
+            color: #fff;
+            padding: 16px 18px;
+            text-align: center;
+            font-size: 16px;
+            font-weight: 700;
+        }
+
+        .progress-card-badge {
+            position: absolute;
+            top: 0;
+            right: 0;
+            background: rgba(255, 255, 255, 0.2);
+            color: #fff;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 4px 8px;
+            border-bottom-left-radius: 10px;
+        }
+
+        .progress-card-body {
+            padding: 18px 18px 20px;
+        }
+
+        .progress-meta {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 12px;
+            color: #64748b;
+            margin-bottom: 6px;
+        }
+
+        .progress-meta-icon {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: #eef2f7;
+            color: #1f3d66;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: 700;
+            flex: 0 0 auto;
+        }
+
+        .progress-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            color: #475569;
+            margin-bottom: 6px;
+        }
+
+        .progress-bar {
+            height: 9px;
+            background: #e9eef5;
+            border-radius: 999px;
+            overflow: hidden;
+            margin-bottom: 22px;
+        }
+
+        .progress-bar span {
+            display: block;
+            height: 100%;
+            background: #9fb2cc;
+        }
+
+        .progress-bar.secondary span {
+            background: #1f3d66;
+        }
+
+        .progress-rate-value {
+            font-size: 16px;
+            font-weight: 700;
+            color: #1f3d66;
+            margin-bottom: 10px;
+        }
+
+        .progress-divider {
+            height: 1px;
+            background: #e2e8f0;
+            margin: 18px 0 16px;
+        }
+
+        .stat-card .percentage.highlight {
+            color: #e53e3e;
+        }
+
+        .operation-metrics {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        .metric-card {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .metric-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+        }
+
+        .metric-title {
+            font-size: 16px;
+            font-weight: bold;
+            color: #1a365d;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #e2e8f0;
+        }
+
+        .metric-data {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .metric-year {
+            font-size: 14px;
+            color: #666;
+            font-weight: 500;
+        }
+
+        .metric-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #1a365d;
+        }
+
+        .metric-value-large {
+            font-size: 36px;
+            font-weight: bold;
+            color: #1a365d;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .metric-yoy {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+            padding: 10px;
+            border-radius: 8px;
+            background: #f7fafc;
+        }
+
+        .metric-yoy.up {
+            background: #f0fff4;
+            border: 1px solid #c6f6d5;
+        }
+
+        .metric-yoy.down {
+            background: #fff5f5;
+            border: 1px solid #fed7d7;
+        }
+
+        .yoy-label {
+            font-size: 14px;
+            color: #666;
+            font-weight: 500;
+        }
+
+        .yoy-value {
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .metric-yoy.up .yoy-value {
+            color: #48bb78;
+        }
+
+        .metric-yoy.down .yoy-value {
+            color: #f56565;
+        }
+
+        .metric-trend {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .metric-trend.up {
+            color: #48bb78;
+        }
+
+        .metric-trend.down {
+            color: #f56565;
+        }
+
+        .metric-mini-chart {
+            height: 80px;
+            width: 100%;
+        }
+
+        .metric-mini-chart canvas {
+            width: 100% !important;
+            height: 100% !important;
+        }
+
+        .service-overview-summary {
+            font-size: 13px;
+            color: #4a5568;
+            margin-bottom: 18px;
+            padding-bottom: 14px;
+            border-bottom: 1px solid #d9e2ec;
+        }
+
+        .service-overview-kpis {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 12px;
+            margin-bottom: 14px;
+        }
+
+        .service-kpi-card {
+            position: relative;
+            background: #fff;
+            border: 1px solid #dbe5f0;
+            border-radius: 12px;
+            padding: 16px 18px 14px 20px;
+            box-shadow: 0 8px 18px rgba(26, 54, 93, 0.08);
+            overflow: hidden;
+        }
+
+        .service-kpi-card::before {
+            content: "";
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 6px;
+            height: 100%;
+            border-radius: 12px 0 0 12px;
+            background: #17375e;
+        }
+
+        .service-kpi-title {
+            font-size: 13px;
+            font-weight: 700;
+            color: #425466;
+            margin-bottom: 8px;
+        }
+
+        .service-kpi-value {
+            display: flex;
+            align-items: baseline;
+            gap: 6px;
+            font-size: 28px;
+            font-weight: 700;
+            color: #17375e;
+        }
+
+        .service-kpi-unit {
+            font-size: 12px;
+            color: #7b8794;
+        }
+
+        .service-kpi-meta {
+            margin-top: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            font-size: 12px;
+            color: #52606d;
+        }
+
+        .service-kpi-trend {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            color: #0f9d58;
+            font-weight: 600;
+        }
+
+        .service-kpi-tag {
+            display: inline-flex;
+            align-items: center;
+            color: #0f9d58;
+            font-weight: 600;
+        }
+
+        .service-kpi-tag.down {
+            color: #e53e3e;
+        }
+
+        .service-overview-main {
+            display: grid;
+            grid-template-columns: minmax(0, 2.1fr) minmax(300px, 0.95fr);
+            gap: 22px;
+            margin-bottom: 14px;
+            align-items: stretch;
+        }
+
+        .service-overview-panel {
+            background: #fff;
+            border: 1px solid #d9e3ef;
+            border-radius: 16px;
+            padding: 18px 22px 16px;
+            box-shadow: 0 10px 24px rgba(26, 54, 93, 0.08);
+        }
+
+        .service-overview-panel h3 {
+            font-size: 16px;
+            color: #17375e;
+            margin-bottom: 14px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #d9e2ec;
+        }
+
+        .service-overview-trend-panel .chart-container {
+            height: 300px;
+        }
+
+        .channel-detail-list {
+            display: grid;
+            gap: 18px;
+            padding-top: 6px;
+        }
+
+        .channel-detail-item {
+            display: grid;
+            grid-template-columns: 34px minmax(0, 1fr);
+            gap: 12px;
+            align-items: start;
+        }
+
+        .channel-detail-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: #17375e;
+            color: #fff;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 15px;
+            line-height: 1;
+            margin-top: 2px;
+        }
+
+        .channel-detail-body {
+            display: grid;
+            gap: 6px;
+        }
+
+        .channel-detail-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            font-size: 13px;
+            color: #17375e;
+            font-weight: 700;
+        }
+
+        .channel-detail-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .channel-detail-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+
+        .channel-detail-bar {
+            height: 8px;
+            border-radius: 999px;
+            background: #e8edf3;
+            overflow: hidden;
+        }
+
+        .channel-detail-bar span {
+            display: block;
+            height: 100%;
+            border-radius: inherit;
+        }
+
+        .channel-detail-note {
+            font-size: 12px;
+            color: #6b7280;
+        }
+
+        .channel-detail-footer {
+            margin-top: 18px;
+            padding-top: 14px;
+            border-top: 1px solid #d9e2ec;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            font-size: 12px;
+            color: #7b8794;
+        }
+
+        .channel-detail-footer span {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .channel-detail-footer span::before {
+            content: '';
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #a0aec0;
+            display: inline-block;
+        }
+
+        .service-overview-insight {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            padding: 12px 14px;
+            border-radius: 12px;
+            background: #eef5ff;
+            border-left: 4px solid #17375e;
+            color: #425466;
+            font-size: 12px;
+            line-height: 1.7;
+        }
+
+        .service-overview-insight strong {
+            color: #17375e;
+        }
+
+        .service-overview-insight-badge {
+            flex: 0 0 auto;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: #17375e;
+            color: #fff;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 12px;
+        }
+
+        @media (max-width: 1080px) {
+            .service-overview-kpis {
+                grid-template-columns: 1fr;
+            }
+
+            .service-overview-main {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 16px;
+            margin-bottom: 16px;
+        }
+
+        .chart-card {
+            background: white;
+            padding: 18px 18px 14px;
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .chart-card h3 {
+            font-size: 16px;
+            color: #1a365d;
+            margin-bottom: 12px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid #e2e8f0;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 240px;
+        }
+
+        .table-section {
+            background: white;
+            padding: 18px 18px 14px;
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            margin-bottom: 16px;
+        }
+
+        .table-section h3 {
+            font-size: 16px;
+            color: #1a365d;
+            margin-bottom: 12px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid #e2e8f0;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+
+        th, td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        th {
+            background: #f7fafc;
+            font-weight: 600;
+            color: #1a365d;
+            font-size: 14px;
+        }
+
+        td {
+            font-size: 14px;
+            color: #4a5568;
+        }
+
+        tr:hover {
+            background: #f7fafc;
+        }
+
+        .rank-badge {
+            display: inline-block;
+            width: 28px;
+            height: 28px;
+            line-height: 28px;
+            text-align: center;
+            border-radius: 50%;
+            font-weight: bold;
+            font-size: 12px;
+        }
+
+        .rank-1 { background: #ffd700; color: #1a365d; }
+        .rank-2 { background: #c0c0c0; color: #1a365d; }
+        .rank-3 { background: #cd7f32; color: white; }
+        .rank-other { background: #e2e8f0; color: #4a5568; }
+
+        .summary-box {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 16px 18px;
+            border-radius: 10px;
+            margin-bottom: 14px;
+        }
+
+        .summary-box h4 {
+            font-size: 16px;
+            margin-bottom: 15px;
+        }
+
+        .summary-item {
+            margin-bottom: 10px;
+            padding-left: 20px;
+            position: relative;
+        }
+
+        .summary-item::before {
+            content: "•";
+            position: absolute;
+            left: 0;
+            color: #ffd700;
+        }
+
+        .business-analysis-shell {
+            background: #ffffff;
+            border-radius: 16px;
+            padding: 20px 20px 18px;
+            box-shadow: 0 8px 24px rgba(26, 54, 93, 0.08);
+            margin-bottom: 18px;
+        }
+
+        .business-analysis-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 18px;
+        }
+
+        .business-analysis-tab {
+            border: 1px solid #cbd5e1;
+            background: #f8fbff;
+            color: #17375e;
+            border-radius: 999px;
+            padding: 8px 16px;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .business-analysis-tab.active {
+            background: #17375e;
+            color: #fff;
+            border-color: #17375e;
+        }
+
+        .business-analysis-intro {
+            display: flex;
+            justify-content: space-between;
+            gap: 16px;
+            margin-bottom: 18px;
+            padding: 14px 16px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #f8fbff 0%, #eef4fb 100%);
+            border: 1px solid #d9e5f2;
+        }
+
+        .business-analysis-intro h3 {
+            margin: 0 0 6px 0;
+            font-size: 16px;
+            color: #17375e;
+        }
+
+        .business-analysis-intro p {
+            margin: 0;
+            font-size: 13px;
+            color: #52606d;
+            line-height: 1.7;
+        }
+
+        .business-analysis-intro-meta {
+            flex: 0 0 auto;
+            text-align: right;
+            font-size: 12px;
+            color: #64748b;
+            line-height: 1.8;
+        }
+
+        .business-analysis-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 14px;
+            margin-bottom: 18px;
+        }
+
+        .business-analysis-card {
+            background: #fff;
+            border: 1px solid #d9e3ef;
+            border-radius: 14px;
+            padding: 16px;
+            box-shadow: 0 6px 18px rgba(26, 54, 93, 0.06);
+        }
+
+        .business-analysis-card .tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 12px;
+            color: #64748b;
+            margin-bottom: 10px;
+        }
+
+        .business-analysis-card .value {
+            font-size: 30px;
+            font-weight: 700;
+            color: #17375e;
+            line-height: 1.1;
+            margin-bottom: 8px;
+        }
+
+        .business-analysis-card .meta {
+            font-size: 13px;
+            color: #52606d;
+            line-height: 1.7;
+        }
+
+        .business-analysis-kpis {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 14px;
+            margin-bottom: 18px;
+        }
+
+        .business-analysis-kpi {
+            background: linear-gradient(180deg, #ffffff 0%, #f8fbff 100%);
+            border: 1px solid #d9e5f2;
+            border-radius: 14px;
+            padding: 14px 16px;
+            box-shadow: 0 6px 18px rgba(26, 54, 93, 0.06);
+        }
+
+        .business-analysis-kpi span {
+            display: block;
+            font-size: 12px;
+            color: #64748b;
+            margin-bottom: 8px;
+        }
+
+        .business-analysis-kpi strong {
+            display: block;
+            font-size: 26px;
+            line-height: 1.1;
+            color: #17375e;
+            margin-bottom: 6px;
+        }
+
+        .business-analysis-kpi small {
+            display: block;
+            font-size: 12px;
+            color: #52606d;
+            line-height: 1.6;
+        }
+
+        .business-analysis-visuals {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 14px;
+            margin-bottom: 18px;
+        }
+
+        .business-visual-card {
+            background: linear-gradient(180deg, #ffffff 0%, #f8fbff 100%);
+            border: 1px solid #d9e5f2;
+            border-radius: 16px;
+            padding: 16px;
+            box-shadow: 0 8px 20px rgba(26, 54, 93, 0.06);
+        }
+
+        .business-visual-title {
+            margin: 0 0 6px 0;
+            font-size: 15px;
+            color: #17375e;
+        }
+
+        .business-visual-subtitle {
+            margin: 0 0 12px 0;
+            font-size: 12px;
+            color: #64748b;
+        }
+
+        .business-visual-canvas {
+            position: relative;
+            height: 280px;
+        }
+
+        .business-hierarchy-map {
+            display: grid;
+            gap: 14px;
+            margin-bottom: 18px;
+        }
+
+        .business-hierarchy-lane {
+            background: #f8fbff;
+            border: 1px solid #dbe5f0;
+            border-radius: 16px;
+            padding: 16px;
+        }
+
+        .business-hierarchy-lane h4 {
+            margin: 0 0 12px 0;
+            font-size: 16px;
+            color: #17375e;
+        }
+
+        .business-hierarchy-list {
+            display: grid;
+            gap: 12px;
+        }
+
+        .business-hierarchy-item {
+            background: #fff;
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            padding: 12px 14px;
+        }
+
+        .business-hierarchy-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 10px;
+            font-size: 14px;
+            font-weight: 700;
+            color: #17375e;
+        }
+
+        .business-hierarchy-track {
+            height: 10px;
+            border-radius: 999px;
+            background: #e6eef7;
+            overflow: hidden;
+            margin-bottom: 10px;
+        }
+
+        .business-hierarchy-track span {
+            display: block;
+            height: 100%;
+            background: linear-gradient(90deg, #17375e 0%, #4b78b3 100%);
+            border-radius: 999px;
+        }
+
+        .business-hierarchy-children {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .business-hierarchy-child {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            border-radius: 999px;
+            background: #eef4fb;
+            color: #425466;
+            padding: 6px 10px;
+            font-size: 12px;
+        }
+
+        .business-hierarchy-child strong {
+            color: #17375e;
+        }
+
+        .business-analysis-drilldown {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 14px;
+        }
+
+        .business-analysis-panel {
+            background: #f8fbff;
+            border: 1px solid #dbe5f0;
+            border-radius: 14px;
+            padding: 16px;
+        }
+
+        .business-analysis-panel h4 {
+            margin: 0 0 12px 0;
+            font-size: 16px;
+            color: #17375e;
+        }
+
+        .business-analysis-panel .panel-subtitle {
+            margin: -4px 0 14px 0;
+            font-size: 12px;
+            color: #64748b;
+        }
+
+        .business-level2-list {
+            display: grid;
+            gap: 12px;
+        }
+
+        .business-level2-item {
+            background: #fff;
+            border-radius: 12px;
+            border: 1px solid #e2e8f0;
+            padding: 12px 12px 10px;
+        }
+
+        .business-level2-header {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            font-size: 14px;
+            color: #17375e;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .business-level3-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .business-level3-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            border-radius: 999px;
+            background: #eef4fb;
+            color: #355070;
+            padding: 6px 10px;
+            font-size: 12px;
+        }
+
+        .business-analysis-note {
+            margin-top: 16px;
+            padding: 12px 14px;
+            border-radius: 12px;
+            background: #f8fafc;
+            border-left: 4px solid #94a3b8;
+            color: #52606d;
+            font-size: 12px;
+            line-height: 1.8;
+        }
+
+        .business-analysis-intro-meta,
+        .business-analysis-note,
+        .complaint-page-note {
+            display: none;
+        }
+
+        @media (max-width: 900px) {
+            .business-analysis-intro {
+                flex-direction: column;
+            }
+
+            .business-analysis-visuals {
+                grid-template-columns: 1fr;
+            }
+
+            .voice-word-cloud-board {
+                min-height: 420px;
+                max-width: 100%;
+            }
+
+            .voice-word-chip {
+                width: calc(var(--bubble-size, 120px) * 0.82);
+                height: calc(var(--bubble-size, 120px) * 0.82);
+            }
+        }
+
+        .consumer-voice-section {
+            background: white;
+            padding: 18px 18px 16px;
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            margin-bottom: 16px;
+        }
+
+        .consumer-voice-section h3 {
+            margin: 0 0 14px 0;
+            font-size: 16px;
+            color: #1a365d;
+        }
+
+        .voice-summary {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+            gap: 14px;
+            margin-bottom: 20px;
+        }
+
+        .voice-word-cloud {
+            background:
+                radial-gradient(circle at 12% 18%, rgba(255, 255, 255, 0.95) 0 9%, transparent 10%),
+                radial-gradient(circle at 84% 22%, rgba(255, 255, 255, 0.72) 0 8%, transparent 9%),
+                radial-gradient(circle at 28% 72%, rgba(255, 255, 255, 0.78) 0 7%, transparent 8%),
+                linear-gradient(135deg, #eef5fc 0%, #dde9f7 52%, #edf4fb 100%);
+            border: 1px solid #d9e5f2;
+            border-radius: 22px;
+            padding: 20px 22px;
+            margin-bottom: 20px;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.78), 0 10px 24px rgba(26, 54, 93, 0.08);
+        }
+
+        .voice-word-cloud-header {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            align-items: flex-end;
+            margin-bottom: 14px;
+        }
+
+        .voice-word-cloud-header h4 {
+            margin: 0;
+            font-size: 16px;
+            color: #17375e;
+        }
+
+        .voice-word-cloud-header p {
+            margin: 0;
+            font-size: 12px;
+            color: #64748b;
+        }
+
+        .voice-word-cloud-board {
+            position: relative;
+            min-height: 320px;
+            max-width: 680px;
+            margin: 0 auto;
+        }
+
+        .voice-word-chip {
+            position: absolute;
+            left: var(--bubble-left, 50%);
+            top: var(--bubble-top, 50%);
+            width: var(--bubble-size, 120px);
+            height: var(--bubble-size, 120px);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            text-align: center;
+            padding: 12px;
+            border-radius: 50%;
+            color: #17375e;
+            background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.96) 0%, rgba(255, 255, 255, 0.82) 55%, rgba(228, 238, 249, 0.9) 100%);
+            border: 1px solid rgba(152, 173, 198, 0.28);
+            box-shadow: 0 10px 22px rgba(26, 54, 93, 0.10);
+            line-height: 1.15;
+            transform: translate(-50%, -50%);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            z-index: var(--bubble-z, 1);
+        }
+
+        .voice-word-chip:hover {
+            transform: translate(-50%, calc(-50% - 4px));
+            box-shadow: 0 14px 26px rgba(26, 54, 93, 0.14);
+        }
+
+        .voice-word-chip.word-xl {
+            font-weight: 700;
+        }
+
+        .voice-word-chip.word-lg {
+            font-weight: 700;
+        }
+
+        .voice-word-chip strong {
+            display: block;
+            font-size: 12px;
+            color: #52606d;
+        }
+
+        .voice-card {
+            background: linear-gradient(180deg, #f8fbff 0%, #eef4fb 100%);
+            padding: 18px 16px;
+            border-radius: 14px;
+            text-align: left;
+            transition: transform 0.3s, box-shadow 0.3s;
+            border: 1px solid #d9e5f2;
+        }
+
+        .voice-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        .voice-icon {
+            width: 72px;
+            height: 72px;
+            margin: 0 auto 12px;
+            border-radius: 18px;
+            background: #f3f7fb;
+            color: #17375e;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            font-weight: 700;
+        }
+
+        .voice-content h4 {
+            margin: 0 0 12px 0;
+            font-size: 16px;
+            color: #1a365d;
+            text-align: center;
+        }
+
+        .voice-content p {
+            margin: 0 0 10px 0;
+            font-size: 14px;
+            color: #52606d;
+            line-height: 1.7;
+            min-height: 96px;
+        }
+
+        .voice-stats {
+            font-size: 20px;
+            font-weight: bold;
+            color: #e53e3e;
+            text-align: center;
+        }
+
+        .voice-detail-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 1.5fr) minmax(320px, 0.9fr);
+            gap: 16px;
+            align-items: start;
+            margin-bottom: 20px;
+        }
+
+        .voice-cases {
+            margin-bottom: 25px;
+        }
+
+        .voice-cases h4 {
+            margin: 0 0 15px 0;
+            font-size: 16px;
+            color: #1a365d;
+        }
+
+        .case-item {
+            background: #fff;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            border-left: 4px solid #e53e3e;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .case-tag {
+            display: inline-block;
+            background: #e53e3e;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 4px;
+            font-size: 12px;
+            margin-bottom: 10px;
+        }
+
+        .case-content strong {
+            display: block;
+            margin-bottom: 8px;
+            color: #1a365d;
+            font-size: 14px;
+        }
+
+        .case-content p {
+            margin: 0;
+            font-size: 13px;
+            color: #666;
+            line-height: 1.6;
+        }
+
+        .voice-insights {
+            background: #edf2f7;
+            padding: 20px;
+            border-radius: 8px;
+            border-left: 4px solid #1a365d;
+        }
+
+        .voice-insights h4 {
+            margin: 0 0 15px 0;
+            font-size: 16px;
+            color: #1a365d;
+        }
+
+        .voice-insights ul {
+            margin: 0;
+            padding-left: 20px;
+        }
+
+        .voice-insights li {
+            margin-bottom: 10px;
+            font-size: 14px;
+            color: #2d3748;
+            line-height: 1.6;
+        }
+
+        .appendix-inline {
+            margin-top: 18px;
+            padding-top: 16px;
+            border-top: 1px solid #d9e2ec;
+        }
+
+        .appendix-inline-header {
+            margin-bottom: 16px;
+        }
+
+        .appendix-inline-header h4 {
+            font-size: 18px;
+            color: #1a365d;
+            margin-bottom: 6px;
+        }
+
+        .appendix-inline-header p {
+            font-size: 13px;
+            color: #64748b;
+        }
+
+        .footer {
+            display: block;
+            width: 100%;
+            min-width: 0;
+            text-align: center;
+            color: white;
+            padding: 20px;
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .dealer-card {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            margin-bottom: 15px;
+            cursor: pointer;
+            transition: transform 0.3s, box-shadow 0.3s;
+            border-left: 4px solid #1a365d;
+        }
+
+        .dealer-card:hover {
+            transform: translateX(5px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        .dealer-card .dealer-name {
+            font-size: 16px;
+            font-weight: bold;
+            color: #1a365d;
+            margin-bottom: 8px;
+        }
+
+        .dealer-card .dealer-count {
+            font-size: 24px;
+            font-weight: bold;
+            color: #2c5282;
+        }
+
+        .dealer-details {
+            display: none;
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid #e2e8f0;
+        }
+
+        .dealer-details.active {
+            display: block;
+        }
+
+        .store-region-content {
+            margin-top: 20px;
+        }
+
+        .store-summary-card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+
+        .store-summary-header {
+            background: linear-gradient(135deg, #1a365d 0%, #2c5282 100%);
+            color: white;
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .store-summary-header h4 {
+            margin: 0;
+            font-size: 18px;
+        }
+
+        .store-summary-stats {
+            display: flex;
+            gap: 30px;
+        }
+
+        .store-stat {
+            text-align: center;
+        }
+
+        .store-stat-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: white;
+        }
+
+        .store-stat-label {
+            font-size: 12px;
+            opacity: 0.9;
+            color: white;
+        }
+
+        .store-list {
+            padding: 20px;
+        }
+
+        .store-item {
+            background: #f7fafc;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border-left: 3px solid #1a365d;
+        }
+
+        .store-item:hover {
+            background: #edf2f7;
+            transform: translateX(5px);
+        }
+
+        .store-item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .store-name {
+            font-weight: bold;
+            color: #1a365d;
+            font-size: 15px;
+        }
+
+        .store-dealer {
+            color: #666;
+            font-size: 13px;
+        }
+
+        .store-complaints {
+            background: #e53e3e;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 4px;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .store-details {
+            display: none;
+            padding: 15px;
+            background: white;
+            border-radius: 8px;
+            margin-top: 10px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .store-details.show {
+            display: block;
+        }
+
+        .store-detail-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .store-detail-row:last-child {
+            border-bottom: none;
+        }
+
+        .store-detail-label {
+            color: #666;
+            font-size: 13px;
+        }
+
+        .store-detail-value {
+            font-weight: bold;
+            color: #1a365d;
+            font-size: 13px;
+        }
+
+        .store-detail-value.closed {
+            color: #48bb78;
+        }
+
+        .store-detail-value.pending {
+            color: #ed8936;
+        }
+
+        .dealer-details table {
+            font-size: 12px;
+        }
+
+        .dealer-details th,
+        .dealer-details td {
+            padding: 8px 10px;
+        }
+
+        .region-dealer-container {
+            display: flex;
+            gap: 14px;
+            overflow-x: auto;
+            padding: 6px 0;
+        }
+
+        .region-dealer-card {
+            flex: 0 0 280px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        .region-header {
+            background: linear-gradient(135deg, #1a365d 0%, #2c5282 100%);
+            color: white;
+            padding: 12px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .region-header h4 {
+            margin: 0;
+            font-size: 16px;
+        }
+
+        .region-total {
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .region-dealers {
+            padding: 12px;
+        }
+
+        .region-dealer-item {
+            background: #f7fafc;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border-left: 3px solid #1a365d;
+        }
+
+        .region-dealer-item:hover {
+            background: #edf2f7;
+            transform: translateX(5px);
+        }
+
+        .dealer-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .dealer-rank {
+            background: #1a365d;
+            color: white;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: bold;
+            flex-shrink: 0;
+        }
+
+        .dealer-name {
+            flex: 1;
+            font-size: 14px;
+            color: #1a365d;
+            font-weight: 500;
+        }
+
+        .dealer-count {
+            font-size: 14px;
+            font-weight: bold;
+            color: #2c5282;
+        }
+
+        .region-dealer-item .dealer-details {
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px solid #cbd5e0;
+        }
+
+        .region-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .region-tab {
+            padding: 10px 20px;
+            background: #e2e8f0;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            color: #4a5568;
+            transition: all 0.3s;
+        }
+
+        .region-tab:hover {
+            background: #cbd5e0;
+        }
+
+        .region-tab.active {
+            background: #1a365d;
+            color: white;
+        }
+
+        .region-content {
+            display: none;
+        }
+
+        .region-content.active {
+            display: block;
+        }
+
+        @media (max-width: 768px) {
+            .page {
+                grid-template-columns: 1fr;
+            }
+
+            .toc {
+                position: static;
+                flex-direction: row;
+                overflow-x: auto;
+                padding-bottom: 6px;
+            }
+
+            .toc-card {
+                min-width: 200px;
+                flex-shrink: 0;
+            }
+
+            .header h1 {
+                font-size: 24px;
+            }
+
+            .stat-card .value {
+                font-size: 28px;
+            }
+
+            .charts-grid {
+                grid-template-columns: 1fr;
+            }
+
+            table {
+                font-size: 12px;
+            }
+
+            th, td {
+                padding: 8px 10px;
+            }
+
+            .region-tabs {
+                flex-direction: column;
+            }
+        }
+        .main-layout {
+            display: block;
+            width: 100%;
+        }
+
+        .sidebar {
+            display: none !important;
+            width: 0;
+            min-width: 0;
+            padding: 0;
+            margin: 0;
+            overflow: hidden;
+            box-shadow: none;
+        }
+
+        .sidebar h2 {
+            color: white;
+            font-size: 18px;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .nav-menu {
+            list-style: none;
+        }
+
+        .nav-item {
+            margin-bottom: 8px;
+        }
+
+        .nav-link {
+            display: block;
+            color: rgba(255, 255, 255, 0.8);
+            text-decoration: none;
+            padding: 12px 15px;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        .nav-link:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            transform: translateX(5px);
+        }
+
+        .nav-link.active {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            font-weight: bold;
+        }
+
+        .nav-number {
+            display: inline-block;
+            width: 24px;
+            height: 24px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            text-align: center;
+            line-height: 24px;
+            margin-right: 10px;
+            font-size: 12px;
+        }
+
+        .content-area {
+            display: block;
+            width: 100%;
+            min-width: 0;
+            max-width: 100%;
+        }
+
+        .chapter-section {
+            background: white;
+            border-radius: 15px;
+            padding: 18px;
+            margin-bottom: 16px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+            scroll-margin-top: 20px;
+            width: 100%;
+            max-width: 100%;
+        }
+
+        .chapter-title {
+            color: #1a365d;
+            font-size: 24px;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 3px solid #667eea;
+            display: flex;
+            align-items: center;
+        }
+
+        .chapter-number {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 15px;
+            font-weight: bold;
+        }
+
+        @media (max-width: 1200px) {
+            .main-layout {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                width: 100%;
+                position: static;
+            }
+        }
+
+        .appendix-container {
+            margin-top: 12px;
+        }
+
+        .region-cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 14px;
+        }
+
+        .region-card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .region-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        .region-card.active {
+            border: 1px solid #667eea;
+        }
+
+        .region-card-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .region-code {
+            font-size: 24px;
+            font-weight: bold;
+            background: rgba(255, 255, 255, 0.2);
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .region-name {
+            font-size: 18px;
+            font-weight: 500;
+        }
+
+        .region-total {
+            font-size: 20px;
+            font-weight: bold;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 8px 16px;
+            border-radius: 20px;
+        }
+
+        .region-card-content {
+            padding: 14px;
+            border-top: 1px solid #e2e8f0;
+        }
+
+        .dealer-list {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .dealer-item {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 12px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .dealer-item:hover {
+            background: #e2e8f0;
+        }
+
+        .dealer-item.active {
+            background: #667eea;
+            color: white;
+        }
+
+        .dealer-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .dealer-name {
+            font-size: 16px;
+            font-weight: 600;
+            color: #1a365d;
+        }
+
+        .dealer-stats {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .dealer-stat {
+            background: white;
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 13px;
+            color: #4a5568;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        .dealer-stat-label {
+            color: #718096;
+            margin-right: 4px;
+        }
+
+        .dealer-stat-value {
+            font-weight: 600;
+            color: #1a365d;
+        }
+
+        .stores-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+            font-size: 13px;
+        }
+
+        .stores-table th,
+        .stores-table td {
+            padding: 8px 12px;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .stores-table th {
+            background: #f8f9fa;
+            color: #4a5568;
+            font-weight: 600;
+            position: sticky;
+            top: 0;
+        }
+
+        .stores-table tr:hover {
+            background: #f1f5f9;
+        }
+
+        .stores-table td {
+            color: #1a365d;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 500;
+        }
+
+        .status-badge.completed {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .status-badge.pending {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .status-badge.overdue {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        @media (max-width: 768px) {
+            .region-cards-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .dealer-stats {
+                flex-direction: column;
+            }
+
+            .voice-detail-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="page">
+        <aside class="toc">
+            <div class="toc-title">目录</div>
+            <a class="toc-card" href="#overview">01 服务概览<span>进线总量与渠道结构</span></a>
+            <div class="toc-group collapsible" id="analysisTocGroup">
+                <a class="toc-card" href="#analysis">02 业务分析<span>业务类型三级下钻</span><button class="toc-toggle" type="button" onclick="toggleTocGroup(event, 'analysisTocGroup')" aria-label="展开或收起业务分析子目录">›</button></a>
+                <div class="toc-submenu">
+                    <a class="toc-subcard" href="#analysis" onclick="handleAnalysisToc(event, 'preSales')">售前</a>
+                    <a class="toc-subcard" href="#analysis" onclick="handleAnalysisToc(event, 'afterSales')">售后</a>
+                    <a class="toc-subcard" href="#analysis" onclick="handleAnalysisToc(event, 'membership')">会员</a>
+                </div>
+            </div>
+            <a class="toc-card" href="#complaints">03 投诉处理进展<span>区域时效分析</span></a>
+            <div class="toc-group collapsible" id="dealerTocGroup">
+                <a class="toc-card" href="#dealer">04 经销商分布<span>经销商下钻查看</span><button class="toc-toggle" type="button" onclick="toggleTocGroup(event, 'dealerTocGroup')" aria-label="展开或收起经销商分布子目录">›</button></a>
+                <div class="toc-submenu">
+                    <a class="toc-subcard" href="#dealer-overall" onclick="handleDealerToc(event, 'dealer-overall')">线下整体</a>
+                    <a class="toc-subcard" href="#dealer-or" onclick="handleDealerToc(event, 'dealer-or')">OR 直营</a>
+                    <a class="toc-subcard" href="#dealer-frn" onclick="handleDealerToc(event, 'dealer-frn')">FR-N 北区</a>
+                    <a class="toc-subcard" href="#dealer-frc" onclick="handleDealerToc(event, 'dealer-frc')">FR-C 中区</a>
+                    <a class="toc-subcard" href="#dealer-frs" onclick="handleDealerToc(event, 'dealer-frs')">FR-S 南区</a>
+                    <a class="toc-subcard" href="#dealer-kids" onclick="handleDealerToc(event, 'dealer-kids')">KIDS</a>
+                </div>
+            </div>
+            <a class="toc-card" href="#voc">05 消费者声音<span>VOC 问题聚焦</span></a>
+            <a class="toc-card" href="#appendix">06 附录<span>投诉明细</span></a>
+        </aside>
+        <main class="content">
+            <div class="container">
+                <div class="header">
+                    <h1>2月客服中心月报</h1>
+                    <div class="subtitle">报告生成日期：2026年3月16日 | 数据统计周期：2026年1月19日 - 2026年2月15日</div>
+                </div>
+
+            <div class="content-area">
+
+        <div class="chapter-section section-anchor" id="overview">
+            <div class="chapter-title">
+                <div class="chapter-number">01</div>
+                <div>服务概览</div>
+            </div>
+            <div class="section-header">
+                <h2>1. 服务概览</h2>
+            </div>
+
+        <div class="service-overview-kpis">
+            <div class="service-kpi-card">
+                <div class="service-kpi-title">总进线量</div>
+                <div class="service-kpi-value">
+                    <span id="overviewTotalValue">0</span>
+                    <span class="service-kpi-unit">单</span>
+                </div>
+                <div class="service-kpi-meta">
+                    <span class="service-kpi-tag" id="overviewTypeLabel">同比去年</span>
+                    <span id="overviewPeriodLabel">1/19 - 2/15</span>
+                </div>
+            </div>
+
+            <div class="service-kpi-card">
+                <div class="service-kpi-title">咨询占比</div>
+                <div class="service-kpi-value">
+                    <span id="overviewConsultRate">0%</span>
+                    <span class="service-kpi-unit" id="overviewConsultVolume">(0单)</span>
+                </div>
+                <div class="service-kpi-meta">
+                    <span>以咨询类业务为主</span>
+                    <span id="overviewConsultHint">常规咨询占主体</span>
+                </div>
+            </div>
+
+            <div class="service-kpi-card">
+                <div class="service-kpi-title">投诉占比</div>
+                <div class="service-kpi-value">
+                    <span id="overviewComplaintRate">0%</span>
+                    <span class="service-kpi-unit" id="overviewComplaintVolume">(0单)</span>
+                </div>
+                <div class="service-kpi-meta">
+                    <span>需要重点关注投诉转化</span>
+                    <span id="overviewComplaintHint">投诉率需持续跟踪</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="service-overview-main">
+            <div class="service-overview-panel service-overview-trend-panel">
+                <h3>2月同比概览（2026 vs 2025）</h3>
+                <div class="chart-container">
+                    <canvas id="serviceTrendChart"></canvas>
+                </div>
+            </div>
+
+            <div class="service-overview-panel">
+                <h3>渠道分布详情</h3>
+                <div class="channel-detail-list" id="channelDetailList"></div>
+                <div class="channel-detail-footer">
+                    <span>黑猫投诉: <strong id="overviewBlackcatFooter">0</strong> 单</span>
+                    <span>微博反馈: <strong id="overviewWeiboFooter">0</strong> 单</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="service-overview-insight">
+            <span class="service-overview-insight-badge">数</span>
+            <div id="overviewInsightText">
+                数据口径说明：当前服务概览读取《月报原始数据.xlsx》中的“业务明细”sheet，以主表有效字段汇总总量、咨询/投诉及渠道结构。
+            </div>
+        </div>
+
+        <div style="display:none" aria-hidden="true">
+            <canvas id="channelChart"></canvas>
+            <canvas id="regionChart"></canvas>
+            <canvas id="trendChartCallChat"></canvas>
+            <canvas id="trendChartWeibo"></canvas>
+            <canvas id="miniChartPhone"></canvas>
+            <canvas id="miniChartChat"></canvas>
+            <canvas id="miniChartWeibo"></canvas>
+        </div>
+        <div id="analysis" class="section-header section-anchor">
+            <h2>2. 业务分析</h2>
+        </div>
+        <div class="business-analysis-shell">
+            <div class="business-analysis-tabs" id="businessAnalysisTabs"></div>
+            <div id="businessAnalysisContent"></div>
+        </div>
+            <div id="complaints" class="section-header section-anchor" style="margin-top: 24px;">
+                <h2>3. 投诉处理进展跟踪 - 区域时效分析</h2>
+            </div>
+            <div id="progress-grid"></div>
+        </div>
+
+        <div id="dealer" class="section-header section-anchor" style="margin-top: 24px;">
+            <h2>4. 经销商投诉分布情况</h2>
+        </div>
+        <div class="complaint-pages-shell dealer-issue-shell" id="dealerIssuePages"></div>
+
+        <div id="voc" class="section-header section-anchor" style="margin-top: 24px;">
+            <h2>5. 消费者声音（VOC）</h2>
+        </div>
+        <div class="consumer-voice-section">
+            <h3>消费者声音分析</h3>
+            
+            <div class="voice-summary">
+                <div class="voice-card">
+                    <div class="voice-icon">质</div>
+                    <div class="voice-content">
+                        <h4>商品质量问题</h4>
+                        <p>开胶、破损、掉色、钻绒等质量问题频发，消费者对商品品质表达担忧。</p>
+                        <div class="voice-stats">共 78 件</div>
+                    </div>
+                </div>
+                
+                <div class="voice-card">
+                    <div class="voice-icon">价</div>
+                    <div class="voice-content">
+                        <h4>差价问题</h4>
+                        <p>消费者对线上线下价格差异敏感，差价沟通不清易引发投诉。</p>
+                        <div class="voice-stats">共 65 件</div>
+                    </div>
+                </div>
+                
+                <div class="voice-card">
+                    <div class="voice-icon">退</div>
+                    <div class="voice-content">
+                        <h4>无理由退换</h4>
+                        <p>无理由退换需求较高，需要确保流程清晰一致以减少摩擦。</p>
+                        <div class="voice-stats">共 27 件</div>
+                    </div>
+                </div>
+                
+                <div class="voice-card">
+                    <div class="voice-icon">服</div>
+                    <div class="voice-content">
+                        <h4>服务问题</h4>
+                        <p>门店服务水平与沟通能力仍需提升，影响整体体验。</p>
+                        <div class="voice-stats">共 18 件</div>
+                    </div>
+                </div>
+                
+                <div class="voice-card">
+                        <div class="voice-icon">款</div>
+                    <div class="voice-content">
+                        <h4>退款进度</h4>
+                        <p>退款周期偏长与进度沟通不足，容易造成不满。</p>
+                        <div class="voice-stats">共 11 件</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="voice-word-cloud">
+                <div class="voice-word-cloud-header">
+                    <div>
+                        <h4>用户反馈高频问题</h4>
+                        <p>按投诉问题频次提炼，字号越大代表用户反馈越集中</p>
+                    </div>
+                </div>
+                <div class="voice-word-cloud-board" id="vocWordCloud"></div>
+            </div>
+            
+            <div class="voice-detail-grid">
+                <div class="voice-cases">
+                    <h4>典型案例</h4>
+                    <div class="case-item">
+                        <div class="case-tag">质量问题</div>
+                        <div class="case-content">
+                            <strong>鞋子 Logo 脱落</strong>
+                            <p>客户反馈清洗后鞋子 Logo 全部脱落，且穿着一次后鞋垫上的 Logo 也脱落，门店认为属于人为原因无法处理，客户不接受。</p>
+                        </div>
+                    </div>
+                    
+                    <div class="case-item">
+                        <div class="case-tag">服务态度</div>
+                        <div class="case-content">
+                            <strong>门店店员服务态度差</strong>
+                            <p>客户购买鞋子后要求退货，并表示运费可自行承担，但店员态度恶劣，甚至表示“爱投诉就去投诉吧”，客户非常不满。</p>
+                        </div>
+                    </div>
+                    
+                    <div class="case-item">
+                        <div class="case-tag">退换货问题</div>
+                        <div class="case-content">
+                            <strong>门店折扣信息误导</strong>
+                            <p>客户在折扣区询问是否都打折，店员表示是，付款时却变成不打折，客户认为门店误导消费者，要求退货遭拒。</p>
+                        </div>
+                    </div>
+                    
+                    <div class="case-item">
+                        <div class="case-tag">媒体关注</div>
+                        <div class="case-content">
+                            <strong>品牌羽绒服挂件相关热搜</strong>
+                            <p>媒体反馈品牌羽绒服挂件相关话题引发关注，有网友质疑宣传与实际赠品不符，可能涉及营销表达风险。</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="voice-insights">
+                    <h4>消费者声音总结</h4>
+                    <ul>
+                        <li>商品质量仍是最高频问题，需要持续关注质量改进与闭环。</li>
+                        <li>差价问题占比较高，建议统一口径并提升价格沟通透明度。</li>
+                        <li>无理由退换需求较多，流程一致性直接影响体验。</li>
+                        <li>服务问题与沟通能力仍需提升，影响门店体验。</li>
+                        <li>退款进度反馈不足，建议加强过程透明度。</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div id="appendix" class="appendix-inline section-anchor">
+                <div class="appendix-inline-header">
+                    <h4>附录：投诉明细</h4>
+                </div>
+
+                <div class="appendix-container">
+                    <div class="region-cards-grid">
+                <div class="region-card" onclick="toggleRegion('OR')" id="region-card-OR">
+                    <div class="region-card-header">
+                        <div class="region-code">OR</div>
+                        <div class="region-name">直营区域</div>
+                        <div class="region-total">10件</div>
+                    </div>
+                    <div class="region-card-content" id="region-content-OR" style="display: none;">
+                        <div class="dealer-list" id="dealer-list-OR"></div>
+                    </div>
+                </div>
+                
+                <div class="region-card" onclick="toggleRegion('FR-N')" id="region-card-FR-N">
+                    <div class="region-card-header">
+                        <div class="region-code">FR-N</div>
+                        <div class="region-name">北区</div>
+                        <div class="region-total">70件</div>
+                    </div>
+                    <div class="region-card-content" id="region-content-FR-N" style="display: none;">
+                        <div class="dealer-list" id="dealer-list-FR-N"></div>
+                    </div>
+                </div>
+                
+                <div class="region-card" onclick="toggleRegion('FR-C')" id="region-card-FR-C">
+                    <div class="region-card-header">
+                        <div class="region-code">FR-C</div>
+                        <div class="region-name">中区</div>
+                        <div class="region-total">54件</div>
+                    </div>
+                    <div class="region-card-content" id="region-content-FR-C" style="display: none;">
+                        <div class="dealer-list" id="dealer-list-FR-C"></div>
+                    </div>
+                </div>
+                
+                <div class="region-card" onclick="toggleRegion('FR-S')" id="region-card-FR-S">
+                    <div class="region-card-header">
+                        <div class="region-code">FR-S</div>
+                        <div class="region-name">南区</div>
+                        <div class="region-total">31件</div>
+                    </div>
+                    <div class="region-card-content" id="region-content-FR-S" style="display: none;">
+                        <div class="dealer-list" id="dealer-list-FR-S"></div>
+                    </div>
+                </div>
+                
+                <div class="region-card" onclick="toggleRegion('KIDS')" id="region-card-KIDS">
+                    <div class="region-card-header">
+                        <div class="region-code">KIDS</div>
+                        <div class="region-name">KIDS</div>
+                        <div class="region-total">4件</div>
+                    </div>
+                    <div class="region-card-content" id="region-content-KIDS" style="display: none;">
+                        <div class="dealer-list" id="dealer-list-KIDS"></div>
+                    </div>
+                </div>
+            </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">
+            2月客服中心月报 | 数据统计周期：2026年2月1日 - 2026年2月28日
+        </div>
+    </div>
+
+    <script src="dealer_region_board_data.js"></script>
+    <script>
+        Chart.register(ChartDataLabels);
+
+        const chartColors = {
+            primary: '#1a365d',
+            secondary: '#2c5282',
+            accent: '#3b4e7a',
+            success: '#48bb78',
+            warning: '#ed8936',
+            danger: '#f56565',
+            info: '#4299e1',
+            purple: '#9f7aea',
+            pink: '#ed64a6',
+            teal: '#38b2ac'
+        };
+
+        const regionDealerData = {};
+
+        const regionStoreData = {};
+
+        const dealerIssuePageMeta = {
+            ALL: { label: '线下整体', title: '线下整体经销商客诉跟踪', desc: '' },
+            OR: { label: 'OR 直营', title: 'OR 直营', desc: '直营区域按经销商聚合展示门店投诉量、结案时效、区经追踪率及问题类型分布。' },
+            'FR-N': { label: 'FR-N 北区', title: 'FR-N 北区', desc: '北区支持从经销商维度下钻查看门店客诉、结案情况和问题类型结构。' },
+            'FR-C': { label: 'FR-C 中区', title: 'FR-C 中区', desc: '中区展示经销商下属门店的客诉量、追踪率和问题大类，便于横向比对。' },
+            'FR-S': { label: 'FR-S 南区', title: 'FR-S 南区', desc: '南区联动页突出结案时效、待处理量及问题类型结构，便于快速识别重点门店。' },
+            KIDS: { label: 'KIDS', title: 'KIDS', desc: 'KIDS 区域以经销商为入口展示门店工单指标和问题类型分布。' }
+        };
+
+        let dealerIssueDistributionData = window.dealerRegionBoardData || {};
+        let dealerIssueState = {
+            region: 'ALL',
+            keyword: '',
+            selectedDealer: ''
+        };
+
+        const progressData = [
+            { code: 'ALL', region: '线下整体', total: 187, unclosed: 0, rate7: 80.2, rate14: 94.7 },
+            { code: 'OR', region: '直营', total: 14, unclosed: 0, rate7: 85.7, rate14: 92.9 },
+            { code: 'FR-N', region: '北区', total: 74, unclosed: 0, rate7: 87.8, rate14: 97.3 },
+            { code: 'FR-C', region: '中区', total: 61, unclosed: 0, rate7: 75.4, rate14: 93.4 },
+            { code: 'FR-S', region: '南区', total: 32, unclosed: 0, rate7: 65.6, rate14: 90.6 },
+            { code: 'KIDS', region: 'KIDS', total: 6, unclosed: 0, rate7: 100.0, rate14: 100.0 }
+        ];
+
+        const complaintRegionPageData = {
+            ALL: {
+                label: '线下整体',
+                title: '线下整体投诉子页面',
+                desc: '汇总 OR、FR-N、FR-C、FR-S、KIDS 五个线下区域的客诉明细。口径排除“线上”与“不涉及”，并直接使用表内 7天结案、14天结案、关单时间字段计算处理效率。',
+                summary: { total: 187, unresolved: 0, rate7: 80.2, rate14: 94.7, avgCloseDays: 4.6 },
+                tables: {
+                    dealer: [
+                        { name: '山西凌皓国际贸易有限公司', total: 19, unresolved: 0, rate7: 84.2, rate14: 100.0, avgCloseDays: 3.9 },
+                        { name: '上海凌博商贸有限公司', total: 17, unresolved: 0, rate7: 88.2, rate14: 100.0, avgCloseDays: 3.1 },
+                        { name: '丰梵（中国）商贸有限公司', total: 15, unresolved: 0, rate7: 86.7, rate14: 93.3, avgCloseDays: 4.7 },
+                        { name: '依梵（上海）品牌管理有限公司', total: 13, unresolved: 0, rate7: 38.5, rate14: 84.6, avgCloseDays: 8.3 },
+                        { name: '杭州宇振商业有限公司', total: 13, unresolved: 0, rate7: 84.6, rate14: 92.3, avgCloseDays: 3.7 },
+                        { name: '常春藤(广州)投资有限公司', total: 9, unresolved: 0, rate7: 66.7, rate14: 100.0, avgCloseDays: 5.2 },
+                        { name: '河南金安芯商贸有限公司', total: 8, unresolved: 0, rate7: 100.0, rate14: 100.0, avgCloseDays: 2.1 },
+                        { name: '哈尔滨麟嘉商贸有限公司', total: 7, unresolved: 0, rate7: 57.1, rate14: 85.7, avgCloseDays: 7.0 }
+                    ],
+                    store: [
+                        { name: 'MLB 吾悦店-会员店', total: 5, unresolved: 0, rate7: 60.0, rate14: 80.0, avgCloseDays: 7.2 },
+                        { name: 'MLB 太原茂业天地1期店-会员店', total: 5, unresolved: 0, rate7: 100.0, rate14: 100.0, avgCloseDays: 3.6 },
+                        { name: 'MLB 万象钟楼街店-会员店', total: 3, unresolved: 0, rate7: 100.0, rate14: 100.0, avgCloseDays: 3.0 },
+                        { name: 'MLB 万达店-非会员店', total: 3, unresolved: 0, rate7: 100.0, rate14: 100.0, avgCloseDays: 4.7 },
+                        { name: 'MLB 大同万达店-会员店', total: 3, unresolved: 0, rate7: 100.0, rate14: 100.0, avgCloseDays: 3.0 },
+                        { name: 'MLB 大连罗斯福店-会员店', total: 3, unresolved: 0, rate7: 100.0, rate14: 100.0, avgCloseDays: 2.3 },
+                        { name: 'MLB 万象城二期店-非会员店', total: 2, unresolved: 0, rate7: 100.0, rate14: 100.0, avgCloseDays: 3.0 },
+                        { name: 'MLB 万达店-会员店', total: 2, unresolved: 0, rate7: 100.0, rate14: 100.0, avgCloseDays: 2.0 }
+                    ],
+                    storeCode: [
+                        { name: 'CN5148', total: 5, unresolved: 0, rate7: 100.0, rate14: 100.0, avgCloseDays: 3.6 },
+                        { name: 'CN5064', total: 3, unresolved: 0, rate7: 100.0, rate14: 100.0, avgCloseDays: 2.3 },
+                        { name: 'CN5487', total: 3, unresolved: 0, rate7: 100.0, rate14: 100.0, avgCloseDays: 3.0 },
+                        { name: 'CN5503', total: 3, unresolved: 0, rate7: 33.3, rate14: 66.7, avgCloseDays: 10.7 },
+                        { name: 'CN5579', total: 3, unresolved: 0, rate7: 100.0, rate14: 100.0, avgCloseDays: 3.0 },
+                        { name: 'CN1080', total: 2, unresolved: 0, rate7: 100.0, rate14: 100.0, avgCloseDays: 1.0 },
+                        { name: 'CN1088', total: 2, unresolved: 0, rate7: 50.0, rate14: 50.0, avgCloseDays: 11.5 },
+                        { name: 'CN5192', total: 2, unresolved: 0, rate7: 100.0, rate14: 100.0, avgCloseDays: 4.0 }
+                    ],
+                    issue: [
+                        { name: '服务态度', total: 23, unresolved: 0, rate7: 91.3, rate14: 100.0, avgCloseDays: 3.7 },
+                        { name: '不喜欢（颜色材质）/不想要（无理由）', total: 20, unresolved: 0, rate7: 60.0, rate14: 90.0, avgCloseDays: 7.7 },
+                        { name: '开胶', total: 16, unresolved: 0, rate7: 100.0, rate14: 100.0, avgCloseDays: 2.7 },
+                        { name: '掉色/染色', total: 13, unresolved: 0, rate7: 76.9, rate14: 100.0, avgCloseDays: 3.8 },
+                        { name: '尺寸（太大、太小、不合身）', total: 12, unresolved: 0, rate7: 66.7, rate14: 83.3, avgCloseDays: 5.9 },
+                        { name: '破损', total: 9, unresolved: 0, rate7: 88.9, rate14: 100.0, avgCloseDays: 2.7 },
+                        { name: '钻绒', total: 9, unresolved: 0, rate7: 77.8, rate14: 100.0, avgCloseDays: 3.6 },
+                        { name: '错误信息/操作问题', total: 9, unresolved: 0, rate7: 88.9, rate14: 88.9, avgCloseDays: 4.7 }
+                    ]
+                }
+            },
+            OR: {
+                label: 'OR 直营',
+                title: 'OR 直营投诉子页面',
+                desc: '直营区域投诉以配件、发票及服务体验问题为主，整体 14 天结案率 92.9%，个别门店在 7 天关闭速度上仍有波动。',
+                summary: { total: 14, unresolved: 0, rate7: 85.7, rate14: 92.9, avgCloseDays: 4.9 },
+                tables: {
+                    dealer: [
+                        { name: '丰梵（中国）商贸有限公司', total: 14, unresolved: 0, rate7: 85.7, rate14: 92.9, avgCloseDays: 4.9 }
+                    ],
+                    store: [
+                        { name: 'MLB 上海宝山万达店-会员店', total: 2, unresolved: 0, rate7: 50.0, rate14: 50.0, avgCloseDays: 11.5 },
+                        { name: 'MLB 上海青浦百联奥莱店-会员店', total: 2, unresolved: 0, rate7: 100.0, rate14: 100.0, avgCloseDays: 1.0 },
+                        { name: 'DX 上海环球港店-会员店', total: 1, unresolved: 0, rate7: 100.0, rate14: 100.0, avgCloseDays: 3.0 },
+                        { name: 'MLB 万科天空之城店-会员店', total: 1, unresolved: 0, rate7: 100.0, rate14: 100.0, avgCloseDays: 1.0 },
+                        { name: 'MLB 上海佛罗伦萨店-会员店', total: 1, unresolved: 0, rate7: 100.0, rate14: 100.0, avgCloseDays: 3.0 },
+                        { name: 'MLB 上海月星环球港-会员店', total: 1, unresolved: 0, rate7: 0.0, rate14: 100.0, avgCloseDays: 12.0 },
+                        { name: 'MLB 上海杨浦时尚国际店-会员店', total: 1, unresolved: 0, rate7: 100.0, rate14: 100.0, avgCloseDays: 2.0 },
+                        { name: 'MLB 天津佛罗伦萨奥莱FO店-会员店', total: 1, unresolved: 0, rate7: 100.0, rate14: 100.0, avgCloseDays: 3.0 }
+                    ],
+                    storeCode: [
+                        { name: 'CN1080', total: 2, unresolved: 0, rate7: 100.0, rate14: 100.0, avgCloseDays: 1.0 },
+                        { name: 'CN1088', total: 2, unresolved: 0, rate7: 50.0, rate14: 50.0, avgCloseDays: 11.5 },
+                        { name: 'CN1005', total: 1, unresolved: 0, rate7: 0.0, rate14: 100.0, avgCloseDays: 12.0 },
+                        { name: 'CN1017', total: 1, unresolved: 0, rate7: 100.0, rate14: 100.0, avgCloseDays: 3.0 },
+                        { name: 'CN1019', total: 1, unresolved: 0, rate7: 100.0, rate14: 100.0, avgCloseDays: 3.0 },
+                        { name: 'CN1028', total: 1, unresolved: 0, rate7: 100.0, rate14: 100.0, avgCloseDays: 5.0 },
+                        { name: 'CN1029', total: 1, unresolved: 0, rate7: 100.0, rate14: 100.0, avgCloseDays: 6.0 },
+                        { name: 'CN1031', total: 1, unresolved: 0, rate7: 100.0, rate14: 100.0, avgCloseDays: 5.0 }
+                    ],
+                    issue: [
+                        { name: '配件', total: 3, unresolved: 0, rate7: 66.7, rate14: 66.7, avgCloseDays: 9.0 },
+                        { name: '修改发票', total: 2, unresolved: 0, rate7: 50.0, rate14: 100.0, avgCloseDays: 9.0 },
+                        { name: '尺寸（太大、太小、不合身）', total: 2, unresolved: 0, rate7: 100.0, rate14: 100.0, avgCloseDays: 2.0 },
+                        { name: '开票异常', total: 2, unresolved: 0, rate7: 100.0, rate14: 100.0, avgCloseDays: 0.5 },
+                        { name: '服务态度', total: 2, unresolved: 0, rate7: 100.0, rate14: 100.0, avgCloseDays: 3.5 },
+                        { name: '开线/脱线', total: 1, unresolved: 0, rate7: 100.0, rate14: 100.0, avgCloseDays: 3.0 },
+                        { name: '破损', total: 1, unresolved: 0, rate7: 100.0, rate14: 100.0, avgCloseDays: 3.0 },
+                        { name: '积分未到账', total: 1, unresolved: 0, rate7: 100.0, rate14: 100.0, avgCloseDays: 5.0 }
+                    ]
+                }
+            },
+            'FR-N': {
+                label: 'FR-N 北区',
+                title: 'FR-N 北区投诉子页面',
+                desc: '北区为线下投诉量最高区域，服务态度、开胶、掉色/染色是高频具体问题，经销商与门店分布相对集中。',
+                summary: { total: 74, unresolved: 0, rate7: 87.8, rate14: 97.3, avgCloseDays: 3.5 },
+                tables: {
+                    dealer: [
+                        { name: '山西凌皓国际贸易有限公司', total: 19, unresolved: 0, rate7: 84.2, rate14: 100.0, avgCloseDays: 3.9 },
+                        { name: '河南金安芯商贸有限公司', total: 8, unresolved: 0, rate7: 100.0, rate14: 100.0, avgCloseDays: 2.1 },
+                        { name: '沈阳固孚固贸易有限公司', total: 7, unresolved: 0, rate7: 100.0, rate14: 100.0, avgCloseDays: 1.6 },
+                        { name: '哈尔滨麟嘉商贸有限公司', total: 6, unresolved: 0, rate7: 50.0, rate14: 83.3, avgCloseDays: 7.8 },
+                        { name: '青岛新航行贸易有限公司', total: 6, unresolved: 0, rate7: 50.0, rate14: 83.3, avgCloseDays: 8.3 },
+                        { name: '北京鑫聚盛业服装服饰有限公司', total: 5, unresolved: 0, rate7: 100.0, rate14: 100.0, avgCloseDays: 0.8 },
+                        { name: '华初壹通国际贸易有限公司', total: 5, unresolved: 0, rate7: 100.0, rate14: 100.0, avgCloseDays: 0.6 },
+                        { name: '北京嘉尚国际时装有限公司', total: 4, unresolved: 0, rate7: 100.0, rate14: 100.0, avgCloseDays: 3.0 }
+                    ],
+                    store: [
+                        { name: 'MLB 太原茂业天地1期店-会员店', total: 5, unresolved: 0, rate7: 100.0, rate14: 100.0, avgCloseDays: 3.6 },
+                        { name: 'MLB 万象钟楼街店-会员店', total: 3, unresolved: 0, rate7: 100.0, rate14: 100.0, avgCloseDays: 3.0 },
+                        { name: 'MLB 大同万达店-会员店', total: 3, unresolved: 0, rate7: 100.0, rate14: 100.0, avgCloseDays: 3.0 },
+                        { name: 'MLB 大连罗斯福店-会员店', total: 3, unresolved: 0, rate7: 100.0, rate14: 100.0, avgCloseDays: 2.3 },
+                        { name: 'MLB 万达店-非会员店', total: 2, unresolved: 0, rate7: 100.0, rate14: 100.0, avgCloseDays: 4.0 },
+                        { name: 'MLB 五星店-会员店', total: 2, unresolved: 0, rate7: 50.0, rate14: 100.0, avgCloseDays: 8.0 },
+                        { name: 'MLB 京西大悦城店-会员店', total: 2, unresolved: 0, rate7: 100.0, rate14: 100.0, avgCloseDays: 0.5 },
+                        { name: 'MLB 北京清河万象汇店-非会员店', total: 2, unresolved: 0, rate7: 100.0, rate14: 100.0, avgCloseDays: 1.0 }
+                    ],
+                    storeCode: [
+                        { name: 'CN5148', total: 5, unresolved: 0, rate7: 100.0, rate14: 100.0, avgCloseDays: 3.6 },
+                        { name: 'CN5064', total: 3, unresolved: 0, rate7: 100.0, rate14: 100.0, avgCloseDays: 2.3 },
+                        { name: 'CN5487', total: 3, unresolved: 0, rate7: 100.0, rate14: 100.0, avgCloseDays: 3.0 },
+                        { name: 'CN5579', total: 3, unresolved: 0, rate7: 100.0, rate14: 100.0, avgCloseDays: 3.0 },
+                        { name: 'CN5259', total: 2, unresolved: 0, rate7: 100.0, rate14: 100.0, avgCloseDays: 1.0 },
+                        { name: 'CN5269', total: 2, unresolved: 0, rate7: 0.0, rate14: 50.0, avgCloseDays: 12.5 },
+                        { name: 'CN5338', total: 2, unresolved: 0, rate7: 50.0, rate14: 100.0, avgCloseDays: 7.5 },
+                        { name: 'CN5480', total: 2, unresolved: 0, rate7: 50.0, rate14: 100.0, avgCloseDays: 8.0 }
+                    ],
+                    issue: [
+                        { name: '服务态度', total: 11, unresolved: 0, rate7: 100.0, rate14: 100.0, avgCloseDays: 3.8 },
+                        { name: '开胶', total: 10, unresolved: 0, rate7: 100.0, rate14: 100.0, avgCloseDays: 2.2 },
+                        { name: '掉色/染色', total: 7, unresolved: 0, rate7: 100.0, rate14: 100.0, avgCloseDays: 1.6 },
+                        { name: '掉皮/起皮', total: 6, unresolved: 0, rate7: 66.7, rate14: 100.0, avgCloseDays: 4.2 },
+                        { name: '瑕疵', total: 5, unresolved: 0, rate7: 100.0, rate14: 100.0, avgCloseDays: 3.0 },
+                        { name: '破损', total: 5, unresolved: 0, rate7: 100.0, rate14: 100.0, avgCloseDays: 1.6 },
+                        { name: '划痕/裂痕', total: 3, unresolved: 0, rate7: 66.7, rate14: 66.7, avgCloseDays: 7.7 },
+                        { name: '品牌社媒活动', total: 3, unresolved: 0, rate7: 66.7, rate14: 100.0, avgCloseDays: 6.0 }
+                    ]
+                }
+            },
+            'FR-C': {
+                label: 'FR-C 中区',
+                title: 'FR-C 中区投诉子页面',
+                desc: '中区差价与无理由退换相关问题较多，重点门店在 7 天结案率上差异明显，更适合联动查看店铺代码与具体问题。',
+                summary: { total: 61, unresolved: 0, rate7: 75.4, rate14: 93.4, avgCloseDays: 4.6 },
+                tables: {
+                    dealer: [
+                        { name: '上海凌博商贸有限公司', total: 16, unresolved: 0, rate7: 87.5, rate14: 100.0, avgCloseDays: 3.1 },
+                        { name: '依梵（上海）品牌管理有限公司', total: 13, unresolved: 0, rate7: 38.5, rate14: 84.6, avgCloseDays: 8.3 },
+                        { name: '杭州宇振商业有限公司', total: 12, unresolved: 0, rate7: 83.3, rate14: 91.7, avgCloseDays: 3.9 },
+                        { name: '武汉摩顶贸易有限公司', total: 7, unresolved: 0, rate7: 85.7, rate14: 100.0, avgCloseDays: 3.3 },
+                        { name: '成都市宝康服饰商贸有限公司', total: 6, unresolved: 0, rate7: 83.3, rate14: 100.0, avgCloseDays: 3.7 },
+                        { name: '重庆渲格商贸有限公司', total: 5, unresolved: 0, rate7: 80.0, rate14: 80.0, avgCloseDays: 5.8 },
+                        { name: '云南恒磐商贸有限公司', total: 2, unresolved: 0, rate7: 100.0, rate14: 100.0, avgCloseDays: 1.5 }
+                    ],
+                    store: [
+                        { name: 'MLB 吾悦店-会员店', total: 5, unresolved: 0, rate7: 60.0, rate14: 80.0, avgCloseDays: 7.2 },
+                        { name: 'MLB 万象城二期店-非会员店', total: 2, unresolved: 0, rate7: 100.0, rate14: 100.0, avgCloseDays: 3.0 },
+                        { name: 'MLB 万达店-会员店', total: 2, unresolved: 0, rate7: 100.0, rate14: 100.0, avgCloseDays: 2.0 },
+                        { name: 'MLB 合肥之心城店-会员店', total: 2, unresolved: 0, rate7: 100.0, rate14: 100.0, avgCloseDays: 1.0 },
+                        { name: 'MLB 常州环球港店-会员店', total: 2, unresolved: 0, rate7: 100.0, rate14: 100.0, avgCloseDays: 1.5 },
+                        { name: 'MLB 成都春熙茂业店-会员店', total: 2, unresolved: 0, rate7: 100.0, rate14: 100.0, avgCloseDays: 1.5 },
+                        { name: 'MLB 武汉金银潭永旺店-会员店', total: 2, unresolved: 0, rate7: 100.0, rate14: 100.0, avgCloseDays: 4.0 },
+                        { name: 'MLB 群星城店-会员店', total: 2, unresolved: 0, rate7: 100.0, rate14: 100.0, avgCloseDays: 2.0 }
+                    ],
+                    storeCode: [
+                        { name: 'CN5503', total: 3, unresolved: 0, rate7: 33.3, rate14: 66.7, avgCloseDays: 10.7 },
+                        { name: 'CN5258', total: 2, unresolved: 0, rate7: 0.0, rate14: 100.0, avgCloseDays: 11.5 },
+                        { name: 'CN5333', total: 2, unresolved: 0, rate7: 100.0, rate14: 100.0, avgCloseDays: 2.0 },
+                        { name: 'CN5403', total: 2, unresolved: 0, rate7: 100.0, rate14: 100.0, avgCloseDays: 1.5 },
+                        { name: 'CN5766', total: 2, unresolved: 0, rate7: 100.0, rate14: 100.0, avgCloseDays: 1.5 },
+                        { name: 'CN5844', total: 2, unresolved: 0, rate7: 100.0, rate14: 100.0, avgCloseDays: 1.0 },
+                        { name: 'CN5976', total: 2, unresolved: 0, rate7: 100.0, rate14: 100.0, avgCloseDays: 3.0 },
+                        { name: 'CN6139', total: 2, unresolved: 0, rate7: 100.0, rate14: 100.0, avgCloseDays: 4.0 }
+                    ],
+                    issue: [
+                        { name: '不喜欢（颜色材质）/不想要（无理由）', total: 13, unresolved: 0, rate7: 69.2, rate14: 92.3, avgCloseDays: 6.7 },
+                        { name: '钻绒', total: 6, unresolved: 0, rate7: 66.7, rate14: 100.0, avgCloseDays: 4.5 },
+                        { name: '尺寸（太大、太小、不合身）', total: 5, unresolved: 0, rate7: 60.0, rate14: 80.0, avgCloseDays: 6.8 },
+                        { name: '服务态度', total: 5, unresolved: 0, rate7: 80.0, rate14: 100.0, avgCloseDays: 3.0 },
+                        { name: '退款进度', total: 4, unresolved: 0, rate7: 100.0, rate14: 100.0, avgCloseDays: 2.5 },
+                        { name: '做工', total: 3, unresolved: 0, rate7: 100.0, rate14: 100.0, avgCloseDays: 1.0 },
+                        { name: '开胶', total: 3, unresolved: 0, rate7: 100.0, rate14: 100.0, avgCloseDays: 3.7 },
+                        { name: '掉色/染色', total: 3, unresolved: 0, rate7: 66.7, rate14: 100.0, avgCloseDays: 4.0 }
+                    ]
+                }
+            },
+            'FR-S': {
+                label: 'FR-S 南区',
+                title: 'FR-S 南区投诉子页面',
+                desc: '南区 7 天结案率相对偏弱，投诉更多集中在无理由退换、服务态度与质量类问题，建议优先查看具体问题与经销商分布。',
+                summary: { total: 32, unresolved: 0, rate7: 65.6, rate14: 90.6, avgCloseDays: 7.2 },
+                tables: {
+                    dealer: [
+                        { name: '常春藤(广州)投资有限公司', total: 9, unresolved: 0, rate7: 66.7, rate14: 100.0, avgCloseDays: 5.2 },
+                        { name: '南宁市菲诺电子科技有限公司', total: 4, unresolved: 0, rate7: 50.0, rate14: 100.0, avgCloseDays: 7.8 },
+                        { name: '厦门时韫商贸有限公司', total: 4, unresolved: 0, rate7: 50.0, rate14: 75.0, avgCloseDays: 10.0 },
+                        { name: '厦门百轮服饰有限公司', total: 4, unresolved: 0, rate7: 75.0, rate14: 75.0, avgCloseDays: 9.2 },
+                        { name: '江西朝明潮贸易有限公司', total: 4, unresolved: 0, rate7: 100.0, rate14: 100.0, avgCloseDays: 5.5 },
+                        { name: '深圳市普洛狮贸易有限公司', total: 3, unresolved: 0, rate7: 100.0, rate14: 100.0, avgCloseDays: 3.0 },
+                        { name: '长沙珀御商贸有限公司', total: 3, unresolved: 0, rate7: 33.3, rate14: 66.7, avgCloseDays: 10.0 },
+                        { name: '深圳有盈贸易有限公司', total: 1, unresolved: 0, rate7: 0.0, rate14: 100.0, avgCloseDays: 13.0 }
+                    ],
+                    store: [
+                        { name: 'MLB 南宁会展航洋城店-会员店', total: 2, unresolved: 0, rate7: 100.0, rate14: 100.0, avgCloseDays: 4.0 },
+                        { name: 'MLB 浦西万达店-会员店', total: 2, unresolved: 0, rate7: 100.0, rate14: 100.0, avgCloseDays: 5.5 },
+                        { name: 'MLB 万达店-非会员店', total: 1, unresolved: 0, rate7: 100.0, rate14: 100.0, avgCloseDays: 6.0 },
+                        { name: 'MLB 东莞松山湖万象汇店-会员店', total: 1, unresolved: 0, rate7: 100.0, rate14: 100.0, avgCloseDays: 2.0 },
+                        { name: 'MLB 九龙仓IFS-会员店', total: 1, unresolved: 0, rate7: 0.0, rate14: 100.0, avgCloseDays: 10.0 },
+                        { name: 'MLB 仓山万达店-会员店', total: 1, unresolved: 0, rate7: 100.0, rate14: 100.0, avgCloseDays: 3.0 },
+                        { name: 'MLB 佛山佛罗伦萨奥莱2店-会员店', total: 1, unresolved: 0, rate7: 100.0, rate14: 100.0, avgCloseDays: 2.0 },
+                        { name: 'MLB 佛罗伦萨店-会员店', total: 1, unresolved: 0, rate7: 100.0, rate14: 100.0, avgCloseDays: 7.0 }
+                    ],
+                    storeCode: [
+                        { name: 'CN5192', total: 2, unresolved: 0, rate7: 100.0, rate14: 100.0, avgCloseDays: 4.0 },
+                        { name: 'CN5411', total: 2, unresolved: 0, rate7: 100.0, rate14: 100.0, avgCloseDays: 5.5 },
+                        { name: 'CN5035', total: 1, unresolved: 0, rate7: 100.0, rate14: 100.0, avgCloseDays: 7.0 },
+                        { name: 'CN5046', total: 1, unresolved: 0, rate7: 100.0, rate14: 100.0, avgCloseDays: 3.0 },
+                        { name: 'CN5095', total: 1, unresolved: 0, rate7: 100.0, rate14: 100.0, avgCloseDays: 2.0 },
+                        { name: 'CN5130', total: 1, unresolved: 0, rate7: 0.0, rate14: 100.0, avgCloseDays: 12.0 },
+                        { name: 'CN5131', total: 1, unresolved: 0, rate7: 0.0, rate14: 100.0, avgCloseDays: 10.0 },
+                        { name: 'CN5162', total: 1, unresolved: 0, rate7: 0.0, rate14: 100.0, avgCloseDays: 10.0 }
+                    ],
+                    issue: [
+                        { name: '不喜欢（颜色材质）/不想要（无理由）', total: 5, unresolved: 0, rate7: 20.0, rate14: 80.0, avgCloseDays: 13.0 },
+                        { name: '服务态度', total: 4, unresolved: 0, rate7: 75.0, rate14: 100.0, avgCloseDays: 5.0 },
+                        { name: '掉色/染色', total: 3, unresolved: 0, rate7: 33.3, rate14: 100.0, avgCloseDays: 9.0 },
+                        { name: '起球/起毛', total: 3, unresolved: 0, rate7: 100.0, rate14: 100.0, avgCloseDays: 4.0 },
+                        { name: '尺寸（太大、太小、不合身）', total: 2, unresolved: 0, rate7: 50.0, rate14: 50.0, avgCloseDays: 10.0 },
+                        { name: '开线/脱线', total: 2, unresolved: 0, rate7: 50.0, rate14: 100.0, avgCloseDays: 6.5 },
+                        { name: '开胶', total: 2, unresolved: 0, rate7: 100.0, rate14: 100.0, avgCloseDays: 4.5 },
+                        { name: '异响', total: 2, unresolved: 0, rate7: 100.0, rate14: 100.0, avgCloseDays: 5.0 }
+                    ]
+                }
+            },
+            KIDS: {
+                label: 'KIDS',
+                title: 'KIDS 投诉子页面',
+                desc: 'KIDS 区域投诉量较小，当前 7 天与 14 天结案率均为 100%，适合直接查看具体问题与门店分散分布。',
+                summary: { total: 6, unresolved: 0, rate7: 100.0, rate14: 100.0, avgCloseDays: 2.8 },
+                tables: {
+                    dealer: [
+                        { name: '上海凌博商贸有限公司', total: 1, unresolved: 0, rate7: 100.0, rate14: 100.0, avgCloseDays: 3.0 },
+                        { name: '丰梵（中国）商贸有限公司', total: 1, unresolved: 0, rate7: 100.0, rate14: 100.0, avgCloseDays: 3.0 },
+                        { name: '云南欧隆贸易有限公司', total: 1, unresolved: 0, rate7: 100.0, rate14: 100.0, avgCloseDays: 3.0 },
+                        { name: '哈尔滨麟嘉商贸有限公司', total: 1, unresolved: 0, rate7: 100.0, rate14: 100.0, avgCloseDays: 2.0 },
+                        { name: '杭州宇振商业有限公司', total: 1, unresolved: 0, rate7: 100.0, rate14: 100.0, avgCloseDays: 1.0 },
+                        { name: '青岛新航行贸易有限公司', total: 1, unresolved: 0, rate7: 100.0, rate14: 100.0, avgCloseDays: 5.0 }
+                    ],
+                    store: [
+                        { name: 'MLBKIDS 万象城店-会员店', total: 1, unresolved: 0, rate7: 100.0, rate14: 100.0, avgCloseDays: 5.0 },
+                        { name: 'MLBKIDS 上海宜家荟聚店-会员店', total: 1, unresolved: 0, rate7: 100.0, rate14: 100.0, avgCloseDays: 3.0 },
+                        { name: 'MLBKIDS 哈尔滨西城红场店-会员店', total: 1, unresolved: 0, rate7: 100.0, rate14: 100.0, avgCloseDays: 2.0 },
+                        { name: 'MLBKIDS 昆明万象城店-会员店', total: 1, unresolved: 0, rate7: 100.0, rate14: 100.0, avgCloseDays: 3.0 },
+                        { name: 'MLBKIDS 聚龙湖金鹰店-会员店', total: 1, unresolved: 0, rate7: 100.0, rate14: 100.0, avgCloseDays: 3.0 },
+                        { name: 'MLBKIDS 马鞍山金鹰店-会员店', total: 1, unresolved: 0, rate7: 100.0, rate14: 100.0, avgCloseDays: 1.0 }
+                    ],
+                    storeCode: [
+                        { name: 'CN1092', total: 1, unresolved: 0, rate7: 100.0, rate14: 100.0, avgCloseDays: 3.0 },
+                        { name: 'CN5354', total: 1, unresolved: 0, rate7: 100.0, rate14: 100.0, avgCloseDays: 2.0 },
+                        { name: 'CN5855', total: 1, unresolved: 0, rate7: 100.0, rate14: 100.0, avgCloseDays: 5.0 },
+                        { name: 'CN6070', total: 1, unresolved: 0, rate7: 100.0, rate14: 100.0, avgCloseDays: 3.0 },
+                        { name: 'CN6226', total: 1, unresolved: 0, rate7: 100.0, rate14: 100.0, avgCloseDays: 3.0 },
+                        { name: 'CN6361', total: 1, unresolved: 0, rate7: 100.0, rate14: 100.0, avgCloseDays: 1.0 }
+                    ],
+                    issue: [
+                        { name: '错误信息/操作问题', total: 2, unresolved: 0, rate7: 100.0, rate14: 100.0, avgCloseDays: 4.0 },
+                        { name: '尺寸（太大、太小、不合身）', total: 1, unresolved: 0, rate7: 100.0, rate14: 100.0, avgCloseDays: 3.0 },
+                        { name: '开票异常', total: 1, unresolved: 0, rate7: 100.0, rate14: 100.0, avgCloseDays: 3.0 },
+                        { name: '开胶', total: 1, unresolved: 0, rate7: 100.0, rate14: 100.0, avgCloseDays: 1.0 },
+                        { name: '服务态度', total: 1, unresolved: 0, rate7: 100.0, rate14: 100.0, avgCloseDays: 2.0 }
+                    ]
+                }
+            }
+        };
+
+        const serviceOverviewData = {
+            total: 2063,
+            consult: 1789,
+            complaint: 274,
+            periodLabel: '2026/02/01 - 2026/02/28',
+            sourceLabel: '业务明细汇总',
+            trendComparison: {
+                labels: ['总进线量', '投诉量'],
+                volume2026: [2063, 274],
+                volume2025: [2373, 233],
+                closeRate2026: [null, null],
+                closeRate2025: [null, null]
+            },
+            channels: [
+                { key: 'phone', label: '电话渠道', count: 1534, color: '#17375e', note: '主要进线来源', icon: '☎' },
+                { key: 'chat', label: '在线客服（Chat）', count: 501, color: '#3f6aa8', note: '次要进线来源', icon: '◔' }
+            ]
+        };
+
+        const businessAnalysisData = {
+            total: 2063,
+            excluded: {
+                label: '无效咨询',
+                count: 29
+            },
+            tabs: [
+                {
+                    id: 'summary',
+                    label: '汇总页',
+                    title: '2 月业务类型三级下钻总览',
+                    description: '先按业务类型1进行分类，并聚焦售后、售前、会员相关三大业务主题展示业务类型2与业务类型3的 TOP3 结构。',
+                    cards: [
+                        {
+                            name: '售后',
+                            count: 1018,
+                            share: 49.3,
+                            desc: '售后业务量最高，已识别型号样本主要集中在鞋类与服饰商品反馈。'
+                        },
+                        {
+                            name: '售前',
+                            count: 985,
+                            share: 47.7,
+                            desc: '售前咨询规模接近售后，主要围绕销售渠道、商品信息与活动信息。'
+                        },
+                        {
+                            name: '会员相关',
+                            count: 27,
+                            share: 1.3,
+                            desc: '会员类需求量较小，但以账户信息与权益异常为主。'
+                        }
+                    ],
+                    panels: ['afterSales', 'preSales', 'membership']
+                },
+                {
+                    id: 'preSales',
+                    label: '售前',
+                    title: '售前业务下钻分析',
+                    description: '售前场景主要聚焦销售渠道咨询，其次为商品信息和活动信息，线下电话与库存查询是最核心的具体诉求。',
+                    cards: [
+                        {
+                            name: '售前总量',
+                            count: 985,
+                            share: 47.7,
+                            desc: '在全部业务明细中占比接近一半，是 2 月的重要服务入口。'
+                        }
+                    ],
+                    panels: ['preSales']
+                },
+                {
+                    id: 'afterSales',
+                    label: '售后',
+                    title: '售后型号反馈分析',
+                    description: '售后专题改为以已识别型号为主线，围绕具体商品型号展示用户反馈最集中的问题点。',
+                    cards: [
+                        {
+                            name: '售后总量',
+                            count: 1018,
+                            share: 49.3,
+                            desc: '在全部业务中占比最高，适合优先从高频型号定位共性商品问题。'
+                        }
+                    ],
+                    panels: ['afterSales']
+                },
+                {
+                    id: 'membership',
+                    label: '会员',
+                    title: '会员业务下钻分析',
+                    description: '会员相关咨询量整体较小，但主要集中在会员账户信息、积分权益及规则咨询三个方向。',
+                    cards: [
+                        {
+                            name: '会员相关总量',
+                            count: 27,
+                            share: 1.3,
+                            desc: '量级不高，但更适合通过标准化答复提升响应效率。'
+                        }
+                    ],
+                    panels: ['membership']
+                }
+            ],
+            panelDetails: {
+                afterSales: {
+                    title: '售后',
+                    subtitle: '型号识别样本 83 单 · 展示反馈量 TOP6 型号',
+                    sampleCount: 83,
+                    level2Label: '型号',
+                    level3Label: '具体问题',
+                    items: [
+                        {
+                            name: '3ASXP025N · 鞋子',
+                            count: 4,
+                            children: [
+                                { name: '瑕疵', count: 1 },
+                                { name: '开胶', count: 1 },
+                                { name: '配件', count: 1 }
+                            ]
+                        },
+                        {
+                            name: '3ADJB0656 · 服饰',
+                            count: 4,
+                            children: [
+                                { name: '掉色/染色', count: 2 },
+                                { name: '破损', count: 1 },
+                                { name: '开线/脱线', count: 1 }
+                            ]
+                        },
+                        {
+                            name: '3ASXM046N · 鞋子',
+                            count: 3,
+                            children: [
+                                { name: '做工', count: 1 },
+                                { name: '褶皱', count: 1 },
+                                { name: '开胶', count: 1 }
+                            ]
+                        },
+                        {
+                            name: '3ASXCA12N · 鞋子',
+                            count: 3,
+                            children: [
+                                { name: '开胶', count: 2 },
+                                { name: '异响', count: 1 }
+                            ]
+                        },
+                        {
+                            name: '3ASXM075N · 鞋子',
+                            count: 3,
+                            children: [
+                                { name: '异响', count: 1 },
+                                { name: '开胶', count: 1 },
+                                { name: '其他反馈', count: 1 }
+                            ]
+                        },
+                        {
+                            name: '3ADJB2056 · 服饰',
+                            count: 3,
+                            children: [
+                                { name: '钻绒', count: 2 },
+                                { name: '其他反馈', count: 1 }
+                            ]
+                        }
+                    ]
+                },
+                preSales: {
+                    title: '售前',
+                    subtitle: '业务类型1 TOP2 · 共 985 单',
+                    items: [
+                        {
+                            name: '销售渠道',
+                            count: 769,
+                            children: [
+                                { name: '线下电话', count: 643 },
+                                { name: '线上授权资质', count: 64 },
+                                { name: '线下地址', count: 62 }
+                            ]
+                        },
+                        {
+                            name: '商品信息',
+                            count: 118,
+                            children: [
+                                { name: '查询库存', count: 93 },
+                                { name: '商品相关（颜色、尺码、产地等）', count: 15 },
+                                { name: '价格相关（售价、折扣等）', count: 10 }
+                            ]
+                        },
+                        {
+                            name: '活动信息',
+                            count: 42,
+                            children: [
+                                { name: '品牌社媒活动', count: 21 },
+                                { name: '线下活动', count: 18 },
+                                { name: '线上活动', count: 3 }
+                            ]
+                        }
+                    ]
+                },
+                membership: {
+                    title: '会员相关',
+                    subtitle: '业务类型1 重点专题 · 共 27 单',
+                    items: [
+                        {
+                            name: '账户及会员信息',
+                            count: 17,
+                            children: [
+                                { name: '会员信息查询（账号、积分、等级、礼券、购物记录等）', count: 14 },
+                                { name: '会员信息注销', count: 3 }
+                            ]
+                        },
+                        {
+                            name: '会员权益',
+                            count: 9,
+                            children: [
+                                { name: '积分未到账', count: 4 },
+                                { name: '积分或积分有效期异常', count: 4 },
+                                { name: '优惠券无法使用', count: 1 }
+                            ]
+                        },
+                        {
+                            name: '会员规则',
+                            count: 1,
+                            children: [
+                                { name: '会员注册/入会方式', count: 1 }
+                            ]
+                        }
+                    ]
+                }
+            }
+        };
+
+        const vocWordCloudData = [
+            { text: '服务态度', count: 25, tone: '#17375e' },
+            { text: '无理由退换', count: 23, tone: '#274c7a' },
+            { text: '开胶', count: 20, tone: '#355e8d' },
+            { text: '退款进度', count: 17, tone: '#406d9f' },
+            { text: '尺寸不合身', count: 15, tone: '#5b84b1' },
+            { text: '掉色/染色', count: 14, tone: '#6f95bc' },
+            { text: '瑕疵', count: 11, tone: '#7ea3c7' },
+            { text: '钻绒', count: 10, tone: '#90b2d2' },
+            { text: '错误信息/操作问题', count: 10, tone: '#9db8d9' },
+            { text: '破损', count: 9, tone: '#6687b0' },
+            { text: '掉皮/起皮', count: 7, tone: '#51759f' },
+            { text: '起球/起毛', count: 7, tone: '#7f9fc4' }
+        ];
+
+        let serviceTrendChartInstance = null;
+        let businessPrimaryChartInstance = null;
+        let businessSecondaryChartInstance = null;
+        let businessTertiaryChartInstance = null;
+
+        function formatPercent(value, digits = 1) {
+            return `${value.toFixed(digits)}%`;
+        }
+
+        function renderServiceOverview() {
+            const data = serviceOverviewData;
+            const total = data.total || 0;
+            const consultRate = total ? (data.consult / total) * 100 : 0;
+            const complaintRate = total ? (data.complaint / total) * 100 : 0;
+            const yoyBase = data.trendComparison && Array.isArray(data.trendComparison.volume2025) ? data.trendComparison.volume2025[0] : null;
+            const yoyRate = yoyBase ? ((total - yoyBase) / yoyBase) * 100 : null;
+
+            const summaryText = document.getElementById('overviewBusinessSummary');
+            const totalValue = document.getElementById('overviewTotalValue');
+            const typeLabel = document.getElementById('overviewTypeLabel');
+            const periodLabel = document.getElementById('overviewPeriodLabel');
+            const consultRateEl = document.getElementById('overviewConsultRate');
+            const consultVolumeEl = document.getElementById('overviewConsultVolume');
+            const complaintRateEl = document.getElementById('overviewComplaintRate');
+            const complaintVolumeEl = document.getElementById('overviewComplaintVolume');
+            const insightText = document.getElementById('overviewInsightText');
+            const channelList = document.getElementById('channelDetailList');
+            const blackcatFooter = document.getElementById('overviewBlackcatFooter');
+            const weiboFooter = document.getElementById('overviewWeiboFooter');
+
+            if (summaryText) {
+                summaryText.textContent = `2 月客服业务以咨询类需求为主，咨询占比 ${formatPercent(consultRate)}、投诉占比 ${formatPercent(complaintRate)}。电话渠道仍为核心入口，在线客服保持稳定分流，投诉问题需持续关注闭环效率与重点问题变化。`;
+            }
+
+            if (totalValue) totalValue.textContent = total.toLocaleString();
+            if (typeLabel) {
+                if (yoyRate !== null) {
+                    const trendWord = yoyRate >= 0 ? '同比去年增长' : '同比去年下降';
+                    typeLabel.textContent = `${trendWord} ${formatPercent(Math.abs(yoyRate))}`;
+                    typeLabel.classList.toggle('down', yoyRate < 0);
+                } else {
+                    typeLabel.textContent = data.sourceLabel;
+                    typeLabel.classList.remove('down');
+                }
+            }
+            if (periodLabel) periodLabel.textContent = data.periodLabel;
+            if (consultRateEl) consultRateEl.textContent = formatPercent(consultRate);
+            if (consultVolumeEl) consultVolumeEl.textContent = `(${data.consult.toLocaleString()}单)`;
+            if (complaintRateEl) complaintRateEl.textContent = formatPercent(complaintRate);
+            if (complaintVolumeEl) complaintVolumeEl.textContent = `(${data.complaint.toLocaleString()}单)`;
+            if (blackcatFooter) blackcatFooter.textContent = '27';
+            if (weiboFooter) weiboFooter.textContent = '1';
+
+            if (insightText) {
+                insightText.innerHTML = `<strong>数据洞察：</strong>2026 年 2 月总进线量 ${total.toLocaleString()} 单、投诉 ${data.complaint.toLocaleString()} 单；2025 年 2 月同期参考值为总进线量 2,373 单、投诉量 233 单。电话渠道仍是核心入口，投诉闭环效率需持续跟踪。`;
+            }
+
+            if (channelList) {
+                channelList.innerHTML = data.channels.map(item => {
+                    const rate = total ? (item.count / total) * 100 : 0;
+                    return `
+                        <div class="channel-detail-item">
+                            <div class="channel-detail-icon">${item.icon || '•'}</div>
+                            <div class="channel-detail-body">
+                                <div class="channel-detail-header">
+                                    <span class="channel-detail-label">${item.label}</span>
+                                    <span>${formatPercent(rate)} </span>
+                                </div>
+                                <div class="channel-detail-bar"><span style="width:${rate}%; background:${item.color};"></span></div>
+                                <div class="channel-detail-note">${item.count.toLocaleString()}单 - ${item.note}</div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            renderServiceTrendChart(data);
+        }
+
+        function renderServiceTrendChart(data) {
+            const canvas = document.getElementById('serviceTrendChart');
+            if (!canvas) {
+                return;
+            }
+
+            if (serviceTrendChartInstance) {
+                serviceTrendChartInstance.destroy();
+            }
+
+            const trendData = data.trendComparison;
+            if (!trendData) {
+                return;
+            }
+
+            const datasets = [
+                {
+                    type: 'bar',
+                    label: '2026年2月（数量）',
+                    data: trendData.volume2026,
+                    backgroundColor: ['#17375e', '#3f6aa8', '#cbd5e1'],
+                    borderRadius: 6,
+                    barThickness: 48,
+                    yAxisID: 'y'
+                },
+                {
+                    type: 'bar',
+                    label: '2025年同期（数量）',
+                    data: trendData.volume2025,
+                    backgroundColor: '#cbd5e1',
+                    borderRadius: 6,
+                    barThickness: 48,
+                    yAxisID: 'y'
+                },
+                {
+                    type: 'line',
+                    label: '2026结案率',
+                    data: trendData.closeRate2026,
+                    borderColor: '#ef4444',
+                    backgroundColor: '#ef4444',
+                    pointRadius: 4,
+                    pointHoverRadius: 4,
+                    tension: 0,
+                    spanGaps: true,
+                    yAxisID: 'y1'
+                },
+                {
+                    type: 'line',
+                    label: '2025结案率',
+                    data: trendData.closeRate2025,
+                    borderColor: '#f59e0b',
+                    backgroundColor: '#f59e0b',
+                    pointRadius: 4,
+                    pointHoverRadius: 4,
+                    tension: 0,
+                    spanGaps: true,
+                    borderDash: [6, 4],
+                    yAxisID: 'y1'
+                }
+            ].filter(dataset => Array.isArray(dataset.data) && dataset.data.some(value => value !== null && value !== undefined && !Number.isNaN(value)));
+
+            const hasRateData = datasets.some(dataset => dataset.yAxisID === 'y1');
+            const maxVolume = Math.max(...(trendData.volume2026 || []).filter(value => value !== null && value !== undefined), 0);
+
+            serviceTrendChartInstance = new Chart(canvas.getContext('2d'), {
+                type: 'bar',
+                data: {
+                    labels: trendData.labels,
+                    datasets
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'bottom' },
+                        datalabels: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            suggestedMax: Math.ceil(maxVolume * 1.15 / 100) * 100,
+                            title: {
+                                display: true,
+                                text: '数量（单）'
+                            },
+                            grid: { color: '#e2e8f0' }
+                        },
+                        y1: {
+                            display: hasRateData,
+                            position: 'right',
+                            beginAtZero: true,
+                            max: 100,
+                            grid: { drawOnChartArea: false },
+                            title: {
+                                display: true,
+                                text: '结案率'
+                            },
+                            ticks: {
+                                callback: value => `${value}%`
+                            }
+                        },
+                        x: {
+                            grid: { display: false },
+                            ticks: {
+                                color: '#425466',
+                                font: {
+                                    weight: '600'
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function renderVocWordCloud() {
+            const container = document.getElementById('vocWordCloud');
+            if (!container) {
+                return;
+            }
+
+            const maxCount = Math.max(...vocWordCloudData.map(item => item.count), 1);
+            const minCount = Math.min(...vocWordCloudData.map(item => item.count), maxCount);
+            const bubblePreset = [
+                { left: 50, top: 50, z: 12 },
+                { left: 37, top: 35, z: 10 },
+                { left: 63, top: 35, z: 10 },
+                { left: 33, top: 55, z: 8 },
+                { left: 67, top: 55, z: 8 },
+                { left: 44, top: 68, z: 7 },
+                { left: 56, top: 68, z: 7 },
+                { left: 24, top: 44, z: 5 },
+                { left: 76, top: 44, z: 5 },
+                { left: 30, top: 74, z: 4 },
+                { left: 70, top: 74, z: 4 },
+                { left: 50, top: 22, z: 6 }
+            ];
+
+            container.innerHTML = vocWordCloudData.map((item, index) => {
+                const ratio = maxCount === minCount ? 1 : (item.count - minCount) / (maxCount - minCount);
+                const size = 76 + ratio * 68;
+                const layout = bubblePreset[index % bubblePreset.length];
+                const levelClass = ratio > 0.72 ? 'word-xl' : ratio > 0.42 ? 'word-lg' : 'word-md';
+                return `
+                    <span class="voice-word-chip ${levelClass}" style="font-size:${(13 + ratio * 9).toFixed(1)}px; color:${item.tone}; --bubble-size:${size.toFixed(1)}px; --bubble-left:${layout.left}%; --bubble-top:${layout.top}%; --bubble-z:${layout.z};">
+                        ${item.text}
+                        <strong>${item.count}件</strong>
+                    </span>
+                `;
+            }).join('');
+        }
+
+        function getBusinessPanelItems(panelKeys) {
+            return panelKeys.flatMap(panelKey => {
+                const panel = businessAnalysisData.panelDetails[panelKey];
+                if (!panel) {
+                    return [];
+                }
+                return panel.items.map(item => ({
+                    panelTitle: panel.title,
+                    panelSubtitle: panel.subtitle,
+                    ...item
+                }));
+            });
+        }
+
+        function getBusinessSemanticMeta(activeTab) {
+            const primaryPanel = activeTab.panels?.length ? businessAnalysisData.panelDetails[activeTab.panels[0]] : null;
+            const level2Label = primaryPanel?.level2Label || '业务类型2';
+            const level3Label = primaryPanel?.level3Label || '业务类型3';
+            const sampleCount = primaryPanel?.sampleCount || null;
+
+            return {
+                level2Label,
+                level3Label,
+                totalLabel: sampleCount ? '型号识别样本' : '专题总量',
+                totalNote: sampleCount
+                    ? '按可识别型号口径统计的售后样本量'
+                    : `${activeTab.cards[0]?.name || activeTab.title} 当前业务量`,
+                shareNote: sampleCount
+                    ? '当前专题在全部业务中的占比'
+                    : '当前专题在全部业务中的占比',
+                coverageLabel: `${level2Label}样本覆盖`,
+                coverageNote: sampleCount
+                    ? `已展示的${level2Label}合计覆盖可识别样本`
+                    : `已展示的${level2Label}合计覆盖专题总量`,
+                top1Label: `TOP1${level2Label}占比`,
+                top1Note: `最大${level2Label}对当前专题的贡献`,
+                displayTotalCount: sampleCount || null
+            };
+        }
+
+        function getBusinessLevel3TopRows(panelKeys, topN = 10) {
+            return getBusinessPanelItems(panelKeys)
+                .flatMap(item => item.children.map(child => ({
+                    label: child.name,
+                    count: child.count,
+                    parent: item.name
+                })))
+                .sort((a, b) => b.count - a.count)
+                .slice(0, topN);
+        }
+
+        function renderBusinessKpis(activeTab) {
+            const panelItems = getBusinessPanelItems(activeTab.panels);
+            const totalCount = activeTab.cards.reduce((sum, card) => sum + card.count, 0);
+            const overallShare = activeTab.id === 'summary'
+                ? 100
+                : (activeTab.cards[0]?.share || 0);
+            const topLevel2Total = panelItems.reduce((sum, item) => sum + item.count, 0);
+            const semanticMeta = getBusinessSemanticMeta(activeTab);
+            const displayTotalCount = semanticMeta.displayTotalCount || totalCount;
+            const topLevel2Coverage = displayTotalCount ? (topLevel2Total / displayTotalCount) * 100 : 0;
+            const topLevel2Max = panelItems.length ? Math.max(...panelItems.map(item => item.count)) : 0;
+            const topLevel2MaxShare = displayTotalCount ? (topLevel2Max / displayTotalCount) * 100 : 0;
+
+            const metrics = [
+                {
+                    label: semanticMeta.totalLabel,
+                    value: displayTotalCount.toLocaleString(),
+                    note: activeTab.id === 'summary' ? '三大业务主题合计展示' : semanticMeta.totalNote
+                },
+                {
+                    label: '占全部业务比重',
+                    value: `${overallShare.toFixed(1)}%`,
+                    note: activeTab.id === 'summary' ? '整体业务口径占比基准' : semanticMeta.shareNote
+                },
+                {
+                    label: semanticMeta.coverageLabel,
+                    value: `${topLevel2Coverage.toFixed(1)}%`,
+                    note: semanticMeta.coverageNote
+                },
+                {
+                    label: semanticMeta.top1Label,
+                    value: `${topLevel2MaxShare.toFixed(1)}%`,
+                    note: semanticMeta.top1Note
+                }
+            ];
+
+            return `
+                <div class="business-analysis-kpis">
+                    ${metrics.map(metric => `
+                        <div class="business-analysis-kpi">
+                            <span>${metric.label}</span>
+                            <strong>${metric.value}</strong>
+                            <small>${metric.note}</small>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+        }
+
+        function renderBusinessHierarchyMap(panelKeys) {
+            return `
+                <div class="business-hierarchy-map">
+                    ${panelKeys.map(panelKey => {
+                        const panel = businessAnalysisData.panelDetails[panelKey];
+                        if (!panel) {
+                            return '';
+                        }
+
+                        const maxCount = Math.max(...panel.items.map(item => item.count), 1);
+                        return `
+                            <div class="business-hierarchy-lane">
+                                <h4>${panel.title}</h4>
+                                <div class="business-hierarchy-list">
+                                    ${panel.items.map(item => `
+                                        <div class="business-hierarchy-item">
+                                            <div class="business-hierarchy-head">
+                                                <span>${item.name}</span>
+                                                <span>${item.count} 单</span>
+                                            </div>
+                                            <div class="business-hierarchy-track"><span style="width:${(item.count / maxCount) * 100}%"></span></div>
+                                            <div class="business-hierarchy-children">
+                                                ${item.children.map(child => `
+                                                    <span class="business-hierarchy-child">${child.name}<strong>${child.count}</strong></span>
+                                                `).join('')}
+                                            </div>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            </div>
+                        `;
+                    }).join('')}
+                </div>
+            `;
+        }
+
+        function renderBusinessCharts(activeTab) {
+            const primaryCanvas = document.getElementById('businessPrimaryChart');
+            const secondaryCanvas = document.getElementById('businessSecondaryChart');
+            const tertiaryCanvas = document.getElementById('businessTertiaryChart');
+            if (!primaryCanvas || !secondaryCanvas || !tertiaryCanvas) {
+                return;
+            }
+
+            if (businessPrimaryChartInstance) {
+                businessPrimaryChartInstance.destroy();
+            }
+            if (businessSecondaryChartInstance) {
+                businessSecondaryChartInstance.destroy();
+            }
+            if (businessTertiaryChartInstance) {
+                businessTertiaryChartInstance.destroy();
+            }
+
+            const panelItems = getBusinessPanelItems(activeTab.panels);
+            const topLevel3Rows = getBusinessLevel3TopRows(activeTab.panels, 10);
+            const totalCount = activeTab.cards.reduce((sum, card) => sum + card.count, 0);
+            const semanticMeta = getBusinessSemanticMeta(activeTab);
+            const percentBaseCount = semanticMeta.displayTotalCount || totalCount;
+            const chartPalette = ['#17375e', '#3f6aa8', '#5f86bb', '#7d9fc9', '#9db8d9', '#bdd0e8'];
+
+            if (activeTab.id === 'summary') {
+                businessPrimaryChartInstance = new Chart(primaryCanvas.getContext('2d'), {
+                    type: 'doughnut',
+                    data: {
+                        labels: activeTab.cards.map(card => card.name),
+                        datasets: [{
+                            data: activeTab.cards.map(card => card.count),
+                            backgroundColor: ['#17375e', '#3f6aa8', '#86a8cf'],
+                            borderWidth: 0
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { position: 'bottom' },
+                            datalabels: {
+                                color: '#fff',
+                                font: { weight: 'bold', size: 12 },
+                                formatter: (value, context) => {
+                                    const total = context.dataset.data.reduce((sum, item) => sum + item, 0);
+                                    const percent = total ? (value / total) * 100 : 0;
+                                    return `${percent.toFixed(1)}%`;
+                                }
+                            }
+                        },
+                        cutout: '58%'
+                    }
+                });
+            } else {
+                businessPrimaryChartInstance = new Chart(primaryCanvas.getContext('2d'), {
+                    type: 'doughnut',
+                    data: {
+                        labels: panelItems.map(item => item.name),
+                        datasets: [{
+                            label: `${semanticMeta.level2Label}占比`,
+                            data: panelItems.map(item => item.count),
+                            backgroundColor: panelItems.map((_, index) => chartPalette[index % chartPalette.length]),
+                            borderWidth: 0
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { position: 'bottom' },
+                            datalabels: {
+                                color: '#fff',
+                                font: { weight: 'bold', size: 12 },
+                                formatter: (value, context) => {
+                                    const total = context.dataset.data.reduce((sum, item) => sum + item, 0);
+                                    const percent = total ? (value / total) * 100 : 0;
+                                    return `${percent.toFixed(1)}%`;
+                                }
+                            }
+                        },
+                        cutout: '54%'
+                    }
+                });
+            }
+
+            businessSecondaryChartInstance = new Chart(secondaryCanvas.getContext('2d'), {
+                type: 'bar',
+                data: {
+                    labels: panelItems.map(item => item.name),
+                    datasets: [{
+                        label: semanticMeta.level2Label,
+                        data: panelItems.map(item => item.count),
+                        backgroundColor: panelItems.map((_, index) => chartPalette[index % chartPalette.length]),
+                        borderRadius: 8,
+                        barThickness: 24
+                    }]
+                },
+                options: {
+                    indexAxis: 'y',
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        datalabels: {
+                            anchor: 'end',
+                            align: 'right',
+                            color: '#17375e',
+                            formatter: value => value
+                        }
+                    },
+                    scales: {
+                        x: { grid: { color: '#e2e8f0' } },
+                        y: { grid: { display: false } }
+                    }
+                }
+            });
+
+            businessTertiaryChartInstance = new Chart(tertiaryCanvas.getContext('2d'), {
+                type: 'bar',
+                data: {
+                    labels: topLevel3Rows.map(row => row.label),
+                    datasets: [{
+                        label: `${semanticMeta.level3Label} TOP10`,
+                        data: topLevel3Rows.map(row => row.count),
+                        backgroundColor: topLevel3Rows.map((_, index) => ['#17375e', '#3f6aa8', '#6d92c0', '#9db8d9'][index % 4]),
+                        borderRadius: 8,
+                        barThickness: 18
+                    }]
+                },
+                options: {
+                    indexAxis: 'y',
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        datalabels: {
+                            anchor: 'end',
+                            align: 'right',
+                            color: '#17375e',
+                            formatter: value => {
+                                const percent = percentBaseCount ? (value / percentBaseCount) * 100 : 0;
+                                return `${value} / ${percent.toFixed(1)}%`;
+                            }
+                        }
+                    },
+                    scales: {
+                        x: { grid: { color: '#e2e8f0' } },
+                        y: {
+                            grid: { display: false },
+                            ticks: { font: { size: 11 } }
+                        }
+                    }
+                }
+            });
+        }
+
+        function renderBusinessPanels(panelKeys) {
+            return `
+                <div class="business-analysis-drilldown">
+                    ${panelKeys.map(panelKey => {
+                        const panel = businessAnalysisData.panelDetails[panelKey];
+                        if (!panel) {
+                            return '';
+                        }
+
+                        return `
+                            <div class="business-analysis-panel">
+                                <h4>${panel.title}</h4>
+                                <div class="panel-subtitle">${panel.subtitle}</div>
+                                <div class="business-level2-list">
+                                    ${panel.items.map(item => `
+                                        <div class="business-level2-item">
+                                            <div class="business-level2-header">
+                                                <span>${item.name}</span>
+                                                <span>${item.count} 单</span>
+                                            </div>
+                                            <div class="business-level3-list">
+                                                ${item.children.map(child => `
+                                                    <span class="business-level3-chip">${child.name}<strong>${child.count}</strong></span>
+                                                `).join('')}
+                                            </div>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            </div>
+                        `;
+                    }).join('')}
+                </div>
+            `;
+        }
+
+        function renderBusinessAnalysis(tabId = 'summary') {
+            const tabsContainer = document.getElementById('businessAnalysisTabs');
+            const contentContainer = document.getElementById('businessAnalysisContent');
+            if (!tabsContainer || !contentContainer) {
+                return;
+            }
+
+            const tabs = businessAnalysisData.tabs;
+            const activeTab = tabs.find(tab => tab.id === tabId) || tabs[0];
+            const semanticMeta = getBusinessSemanticMeta(activeTab);
+
+            tabsContainer.innerHTML = tabs.map(tab => `
+                <button class="business-analysis-tab ${tab.id === activeTab.id ? 'active' : ''}" type="button" onclick="renderBusinessAnalysis('${tab.id}')">${tab.label}</button>
+            `).join('');
+
+            contentContainer.innerHTML = `
+                <div class="business-analysis-intro">
+                    <div>
+                        <h3>${activeTab.title}</h3>
+                        <p>${activeTab.description}</p>
+                    </div>
+                    <div class="business-analysis-intro-meta">
+                        <div>统计口径：月报原始数据 - 业务明细</div>
+                        <div>分析逻辑：${activeTab.id === 'afterSales' ? `业务类型1 → ${semanticMeta.level2Label} → ${semanticMeta.level3Label}` : '业务类型1 → 业务类型2 → 业务类型3'}</div>
+                    </div>
+                </div>
+                ${activeTab.id === 'summary' ? `
+                    <div class="business-analysis-cards">
+                        ${activeTab.cards.map(card => `
+                            <div class="business-analysis-card">
+                                <div class="tag">业务类型1重点业务</div>
+                                <div class="value">${card.count}</div>
+                                <div class="meta"><strong>${card.name}</strong> · 占全部业务 ${card.share}%<br>${card.desc}</div>
+                            </div>
+                        `).join('')}
+                    </div>
+                ` : renderBusinessKpis(activeTab)}
+                <div class="business-analysis-visuals">
+                    <div class="business-visual-card">
+                        <h4 class="business-visual-title">${activeTab.id === 'summary' ? '业务主题结构占比' : `${semanticMeta.level2Label}结构占比`}</h4>
+                        <p class="business-visual-subtitle">${activeTab.id === 'summary' ? '从业务类型1主题看 2 月主要服务重心，标签按百分比展示' : `先看${semanticMeta.level2Label}在当前专题中的结构占比，减少与下方层级图重复`}</p>
+                        <div class="business-visual-canvas">
+                            <canvas id="businessPrimaryChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="business-visual-card">
+                        <h4 class="business-visual-title">${semanticMeta.level2Label}规模对比</h4>
+                        <p class="business-visual-subtitle">横向比较${semanticMeta.level2Label}数量，快速识别主次结构</p>
+                        <div class="business-visual-canvas">
+                            <canvas id="businessSecondaryChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="business-visual-card">
+                        <h4 class="business-visual-title">${semanticMeta.level3Label} TOP10</h4>
+                        <p class="business-visual-subtitle">继续下钻到${semanticMeta.level3Label}，并同步展示数量与占专题比重</p>
+                        <div class="business-visual-canvas">
+                            <canvas id="businessTertiaryChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+                ${renderBusinessHierarchyMap(activeTab.panels)}
+                <div class="business-analysis-note">
+                    数据说明：本板块先按业务类型1分类，再下钻业务类型2 TOP3 与业务类型3 TOP10。当前重点展示售前、售后、会员相关三类业务；另有无效咨询 ${businessAnalysisData.excluded.count} 单，建议单独归档管理，不纳入重点业务专题分析。
+                </div>
+            `;
+
+            renderBusinessCharts(activeTab);
+        }
+
+        function syncBusinessAnalysisFromHash() {
+            const hashMap = {
+                '#analysis-presales': 'preSales',
+                '#analysis-aftersales': 'afterSales',
+                '#analysis-membership': 'membership',
+                '#analysis': 'summary'
+            };
+
+            const tabId = hashMap[window.location.hash];
+            if (tabId) {
+                const tocGroup = document.getElementById('analysisTocGroup');
+                if (tocGroup) {
+                    tocGroup.classList.add('open');
+                }
+                renderBusinessAnalysis(tabId);
+            }
+
+            const dealerHashes = ['#dealer', '#dealer-overall', '#dealer-or', '#dealer-frn', '#dealer-frc', '#dealer-frs', '#dealer-kids'];
+            if (dealerHashes.includes(window.location.hash)) {
+                const dealerGroup = document.getElementById('dealerTocGroup');
+                if (dealerGroup) {
+                    dealerGroup.classList.add('open');
+                }
+                if (window.location.hash !== '#dealer') {
+                    showDealerIssuePage(getDealerCodeByAnchor(window.location.hash.slice(1)));
+                }
+            }
+        }
+
+        function toggleTocGroup(event, groupId) {
+            event.preventDefault();
+            event.stopPropagation();
+            const group = document.getElementById(groupId);
+            if (!group) {
+                return;
+            }
+            group.classList.toggle('open');
+        }
+
+        function handleAnalysisToc(event, tabId) {
+            event.preventDefault();
+            renderBusinessAnalysis(tabId);
+            const analysisSection = document.getElementById('analysis');
+            if (analysisSection) {
+                analysisSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        }
+
+        function handleComplaintsToc(event, targetId) {
+            event.preventDefault();
+            const target = document.getElementById(targetId) || document.getElementById('complaints');
+            history.replaceState(null, '', `#${targetId}`);
+            if (target) {
+                target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        }
+
+        function handleDealerToc(event, targetId) {
+            event.preventDefault();
+            showDealerIssuePage(getDealerCodeByAnchor(targetId), true);
+        }
+
+        function formatComplaintCloseDays(value) {
+            return typeof value === 'number' ? `${value.toFixed(1)}天` : '--';
+        }
+
+        function renderComplaintTable(title, rows) {
+            if (!rows || !rows.length) {
+                return `
+                    <div class="complaint-table-card">
+                        <h4>${title}</h4>
+                        <div class="complaint-table-empty">当前区域暂无对应数据</div>
+                    </div>
+                `;
+            }
+
+            return `
+                <div class="complaint-table-card">
+                    <h4>${title}</h4>
+                    <div class="complaint-table-wrap">
+                        <table class="complaint-table">
+                            <thead>
+                                <tr>
+                                    <th>排名</th>
+                                    <th>名称</th>
+                                    <th>客诉量</th>
+                                    <th>未结案</th>
+                                    <th>7天结案率</th>
+                                    <th>14天结案率</th>
+                                    <th>平均关单时间</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${rows.map((row, index) => `
+                                    <tr>
+                                        <td>${index + 1}</td>
+                                        <td><strong>${row.name}</strong></td>
+                                        <td>${row.total}</td>
+                                        <td>${row.unresolved}</td>
+                                        <td>${row.rate7.toFixed(1)}%</td>
+                                        <td>${row.rate14.toFixed(1)}%</td>
+                                        <td>${formatComplaintCloseDays(row.avgCloseDays)}</td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderComplaintRegionPage(code = 'ALL') {
+            const container = document.getElementById('complaintRegionPages');
+            if (!container) {
+                return;
+            }
+
+            const activeCode = complaintRegionPageData[code] ? code : 'ALL';
+            const detail = complaintRegionPageData[activeCode];
+            const order = ['ALL', 'OR', 'FR-N', 'FR-C', 'FR-S', 'KIDS'];
+
+            container.innerHTML = `
+                <div class="complaint-pages-nav">
+                    ${order.map(itemCode => `
+                        <button
+                            class="complaint-page-chip ${itemCode === activeCode ? 'active' : ''}"
+                            type="button"
+                            onclick="showComplaintPage('${itemCode}', true)"
+                        >${complaintRegionPageData[itemCode].label}</button>
+                    `).join('')}
+                </div>
+                <div class="complaint-page" data-complaint-page="${activeCode}">
+                    <div class="complaint-page-hero">
+                        <div>
+                            <h3>${detail.title}</h3>
+                            <p>${detail.desc}</p>
+                        </div>
+                        <div class="complaint-page-metrics">
+                            <div class="complaint-page-metric">
+                                <span>客诉总量</span>
+                                <strong>${detail.summary.total}</strong>
+                            </div>
+                            <div class="complaint-page-metric">
+                                <span>未结案量</span>
+                                <strong>${detail.summary.unresolved}</strong>
+                            </div>
+                            <div class="complaint-page-metric">
+                                <span>7天结案率</span>
+                                <strong>${detail.summary.rate7.toFixed(1)}%</strong>
+                            </div>
+                            <div class="complaint-page-metric">
+                                <span>14天结案率</span>
+                                <strong>${detail.summary.rate14.toFixed(1)}%</strong>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="complaint-page-note">
+                        <span>数据来源：投诉明细-for ai-2月.xlsx</span>
+                        <span>计算字段：7天结案 / 14天结案 / 关单时间</span>
+                        <span>平均关单时间：${formatComplaintCloseDays(detail.summary.avgCloseDays)}</span>
+                    </div>
+                    <div class="complaint-page-table-grid">
+                        ${renderComplaintTable('经销商维度', detail.tables.dealer)}
+                        ${renderComplaintTable('门店维度', detail.tables.store)}
+                        ${renderComplaintTable('店铺代码维度', detail.tables.storeCode)}
+                        ${renderComplaintTable('具体问题维度', detail.tables.issue)}
+                    </div>
+                </div>
+            `;
+        }
+
+        function updateComplaintCardFocus(code) {
+            document.querySelectorAll('.progress-card.focused, .progress-overview.focused').forEach(node => node.classList.remove('focused'));
+            const targetMap = {
+                ALL: 'complaints-overall',
+                OR: 'complaints-or',
+                'FR-N': 'complaints-frn',
+                'FR-C': 'complaints-frc',
+                'FR-S': 'complaints-frs',
+                KIDS: 'complaints-kids'
+            };
+            const target = document.getElementById(targetMap[code] || 'complaints-overall');
+            const card = target && (target.classList.contains('progress-card') || target.classList.contains('progress-overview')
+                ? target
+                : target.querySelector('.progress-card, .progress-overview'));
+            if (card) {
+                card.classList.add('focused');
+            }
+        }
+
+        function showComplaintPage(code = 'ALL', shouldScroll = false, targetId = null) {
+            const activeCode = complaintRegionPageData[code] ? code : 'ALL';
+            renderComplaintRegionPage(activeCode);
+            updateComplaintCardFocus(activeCode);
+
+            const hashMap = {
+                ALL: 'complaints-overall',
+                OR: 'complaints-or',
+                'FR-N': 'complaints-frn',
+                'FR-C': 'complaints-frc',
+                'FR-S': 'complaints-frs',
+                KIDS: 'complaints-kids'
+            };
+            const finalHash = targetId || hashMap[activeCode] || 'complaints';
+            history.replaceState(null, '', `#${finalHash}`);
+
+            if (shouldScroll) {
+                const section = document.getElementById('complaintRegionPages') || document.getElementById('complaints');
+                if (section) {
+                    section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            }
+        }
+
+        function renderStoreRegionData(regionName = '涓尯') {
+            const container = document.getElementById('store-region-content');
+            if (!container) {
+                return;
+            }
+            const regionData = regionStoreData[regionName];
+            
+            if (!regionData) {
+                container.innerHTML = '<p>暂无数据</p>';
+                return;
+            }
+            
+            container.innerHTML = `
+                <div class="store-summary-card">
+                    <div class="store-summary-header">
+                        <h4>${regionData.name} - 门店客诉汇总</h4>
+                        <div class="store-summary-stats">
+                            <div class="store-stat">
+                                <div class="store-stat-value">${regionData.total_complaints}</div>
+                                <div class="store-stat-label">总客诉量</div>
+                            </div>
+                            <div class="store-stat">
+                                <div class="store-stat-value">${regionData.total_stores}</div>
+                                <div class="store-stat-label">门店数</div>
+                            </div>
+                            <div class="store-stat">
+                                <div class="store-stat-value">${regionData.total_dealers}</div>
+                                <div class="store-stat-label">经销商数</div>
+                            </div>
+                            <div class="store-stat">
+                                <div class="store-stat-value closed">${regionData.closed_within_14d}</div>
+                                <div class="store-stat-label">14天内结案</div>
+                            </div>
+                            <div class="store-stat">
+                                <div class="store-stat-value">${regionData.closed_after_14d}</div>
+                                <div class="store-stat-label">14天外结案</div>
+                            </div>
+                            <div class="store-stat">
+                                <div class="store-stat-value pending">${regionData.pending}</div>
+                                <div class="store-stat-label">未结案</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="store-list">
+                        ${regionData.stores.map((store, index) => `
+                            <div class="store-item" onclick="toggleStoreDetails('${regionName}-${index}')">
+                                <div class="store-item-header">
+                                    <span class="store-name">${store.name}</span>
+                                    <span class="store-dealer">${store.dealer}</span>
+                                    <span class="store-complaints">${store.complaints}件</span>
+                                </div>
+                                <div class="store-details" id="store-details-${regionName}-${index}">
+                                    <div class="store-detail-row">
+                                        <span class="store-detail-label">14天内结案</span>
+                                        <span class="store-detail-value closed">${store.closed_within_14d}件</span>
+                                    </div>
+                                    <div class="store-detail-row">
+                                        <span class="store-detail-label">14天外结案</span>
+                                        <span class="store-detail-value">${store.closed_after_14d}件</span>
+                                    </div>
+                                    <div class="store-detail-row">
+                                        <span class="store-detail-label">未结案</span>
+                                        <span class="store-detail-value pending">${store.pending}件</span>
+                                    </div>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        function toggleStoreDetails(id) {
+            const details = document.getElementById(`store-details-${id}`);
+            if (details) {
+                details.classList.toggle('show');
+            }
+        }
+
+        function showStoreRegion(regionName) {
+            renderStoreRegionData(regionName);
+            
+            const tabs = document.querySelectorAll('.region-tab');
+            tabs.forEach(tab => {
+                tab.classList.remove('active');
+                if (tab.textContent === regionName) {
+                    tab.classList.add('active');
+                }
+            });
+        }
+
+        function buildProgressInsight(regions) {
+            if (!regions.length) {
+                return '本月线下投诉处理时效整体稳定。';
+            }
+
+            const best7 = [...regions].sort((a, b) => b.rate7 - a.rate7)[0];
+            const top14Rate = Math.max(...regions.map(item => item.rate14));
+            const top14Regions = regions.filter(item => item.rate14 === top14Rate).map(item => item.code);
+            const weakest7 = [...regions].sort((a, b) => a.rate7 - b.rate7)[0];
+
+            return `本月线下投诉处理时效整体稳定。其中，<strong>${top14Regions.join('、')}</strong>区域实现14天结案率 <strong>${top14Rate.toFixed(1)}%</strong>，闭环表现最佳；<strong>${best7.code}</strong>区域在7天快速响应上表现最优，达到 <strong>${best7.rate7.toFixed(1)}%</strong>。<strong>${weakest7.code}</strong>区域需重点关注初期介入时效。`;
+        }
+
+        function renderProgressGrid() {
+            const container = document.getElementById('progress-grid');
+            if (!container) {
+                return;
+            }
+
+            const regionOrder = ['OR', 'FR-N', 'FR-C', 'FR-S', 'KIDS'];
+            const regions = regionOrder
+                .map(code => progressData.find(item => item.code === code))
+                .filter(Boolean);
+            const anchorMap = {
+                OR: 'complaints-or',
+                'FR-N': 'complaints-frn',
+                'FR-C': 'complaints-frc',
+                'FR-S': 'complaints-frs',
+                KIDS: 'complaints-kids'
+            };
+            const top14Rate = Math.max(...regions.map(item => item.rate14));
+
+            container.innerHTML = `
+                <div class="progress-analysis-shell">
+                    <div class="progress-insight" id="complaints-overall">${buildProgressInsight(regions)}</div>
+                    <div class="progress-grid">
+                    ${regions.map(item => `
+                        <div class="progress-card" id="${anchorMap[item.code] || ''}">
+                            <div class="progress-card-header">
+                                ${item.code} 区域
+                                ${item.rate14 === top14Rate ? '<span class="progress-card-badge">TOP</span>' : ''}
+                            </div>
+                            <div class="progress-card-body">
+                                <div class="progress-meta">
+                                    <span class="progress-meta-icon">⚡</span>
+                                    <span>7天结案率</span>
+                                </div>
+                                <div class="progress-rate-value">${item.rate7.toFixed(1)}%</div>
+                                <div class="progress-bar"><span style="width: ${item.rate7}%;"></span></div>
+                                <div class="progress-divider"></div>
+                                <div class="progress-meta">
+                                    <span class="progress-meta-icon">✓</span>
+                                    <span>14天结案率</span>
+                                </div>
+                                <div class="progress-rate-value">${item.rate14.toFixed(1)}%</div>
+                                <div class="progress-bar secondary"><span style="width: ${item.rate14}%;"></span></div>
+                            </div>
+                        </div>
+                    `).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderRegionDealerCards() {
+            const container = document.getElementById('region-dealer-cards');
+            if (!container) {
+                return;
+            }
+
+            container.innerHTML = Object.entries(regionDealerData).map(([regionCode, regionData]) => `
+                <div class="region-dealer-card">
+                    <div class="region-header">
+                        <h4>${regionData.name}</h4>
+                        <div class="region-total">${regionData.total}件</div>
+                    </div>
+                    <div class="region-dealers">
+                        ${regionData.dealers.map((dealer, dealerIndex) => `
+                            <div class="region-dealer-item" onclick="toggleRegionDealerDetails('${regionCode}', ${dealerIndex})">
+                                <div class="dealer-info">
+                                    <span class="dealer-rank">${dealerIndex + 1}</span>
+                                    <span class="dealer-name">${dealer.name}</span>
+                                    <span class="dealer-count">${dealer.count}件</span>
+                                </div>
+                                <div class="dealer-details" id="${regionCode}-dealer-${dealerIndex}"></div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function escapeHtml(value) {
+            return String(value ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function getDealerAnchorByCode(code) {
+            const anchorMap = {
+                ALL: 'dealer-overall',
+                OR: 'dealer-or',
+                'FR-N': 'dealer-frn',
+                'FR-C': 'dealer-frc',
+                'FR-S': 'dealer-frs',
+                KIDS: 'dealer-kids'
+            };
+            return anchorMap[code] || 'dealer-overall';
+        }
+
+        function getDealerCodeByAnchor(anchorId) {
+            const codeMap = {
+                'dealer-overall': 'ALL',
+                'dealer-or': 'OR',
+                'dealer-frn': 'FR-N',
+                'dealer-frc': 'FR-C',
+                'dealer-frs': 'FR-S',
+                'dealer-kids': 'KIDS'
+            };
+            return codeMap[anchorId] || 'ALL';
+        }
+
+        function getDealerSearchableText(dealer) {
+            const storeText = (dealer.stores || []).map(store => {
+                const metricText = [store.store, store.region || '', store.regionCode || ''].join(' ');
+                return metricText;
+            }).join(' ');
+            return `${dealer.dealer} ${storeText}`.toLowerCase();
+        }
+
+        function formatDealerTrackRate(value) {
+            return `${((Number(value) || 0) * 100).toFixed(1)}%`;
+        }
+
+        function renderDealerProblemTags(item) {
+            const problemMap = [
+                { key: 'service', label: '服务' },
+                { key: 'quality', label: '质量' },
+                { key: 'returnExchange', label: '退换' },
+                { key: 'member', label: '会员' },
+                { key: 'invoice', label: '发票' },
+                { key: 'storeTel', label: '电话' },
+                { key: 'other', label: '其他' }
+            ];
+            const tags = problemMap
+                .filter(problem => Number(item[problem.key] || 0) > 0)
+                .map(problem => `<span class="dealer-issue-problem">${problem.label}<strong>${item[problem.key]}件</strong></span>`);
+            return tags.length ? tags.join('') : '<span class="dealer-issue-problem">暂无分类<strong>0件</strong></span>';
+        }
+
+        function renderDealerIssueTable(stores, activeCode) {
+            if (!stores || !stores.length) {
+                return `
+                    <div class="complaint-table-card">
+                        <h4>门店结案时效</h4>
+                        <div class="complaint-table-empty">当前经销商暂无门店明细</div>
+                    </div>
+                `;
+            }
+
+            const showRegion = activeCode === 'ALL';
+            const sortedStores = [...stores].sort((a, b) => {
+                const pendingDiff = Number(b.pending || 0) - Number(a.pending || 0);
+                if ((a.pending || 0) > 0 || (b.pending || 0) > 0) {
+                    if ((a.pending || 0) === 0 && (b.pending || 0) > 0) return 1;
+                    if ((b.pending || 0) === 0 && (a.pending || 0) > 0) return -1;
+                    if (pendingDiff !== 0) return pendingDiff;
+                }
+
+                const closeDiff = Number(b.avgClose || 0) - Number(a.avgClose || 0);
+                if (closeDiff !== 0) return closeDiff;
+
+                const countDiff = Number(b.count || 0) - Number(a.count || 0);
+                if (countDiff !== 0) return countDiff;
+
+                return String(a.store || '').localeCompare(String(b.store || ''), 'zh-CN');
+            });
+
+            return `
+                <div class="complaint-table-card">
+                    <h4>门店结案时效</h4>
+                    <div class="complaint-table-wrap">
+                        <table class="complaint-table">
+                            <thead>
+                                <tr>
+                                    ${showRegion ? '<th>区域</th>' : ''}
+                                    <th>门店</th>
+                                    <th>客诉量</th>
+                                    <th>结案时间</th>
+                                    <th>区经追踪率</th>
+                                    <th>14天内</th>
+                                    <th>14天外</th>
+                                    <th>待处理</th>
+                                    <th>问题类型结构</th>
+                                    <th>1月客诉</th>
+                                    <th>2月客诉</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${sortedStores.map(store => `
+                                    <tr>
+                                        ${showRegion ? `<td>${escapeHtml(store.regionCode || store.region || '-')}</td>` : ''}
+                                        <td><strong>${escapeHtml(store.store)}</strong></td>
+                                        <td>${store.count}</td>
+                                        <td>${store.avgClose.toFixed(1)}天</td>
+                                        <td>${formatDealerTrackRate(store.trackRate)}</td>
+                                        <td>${store.closedLt14}</td>
+                                        <td>${store.closedGe14}</td>
+                                        <td>${store.pending}</td>
+                                        <td>
+                                            <div class="dealer-issue-problems">${renderDealerProblemTags(store)}</div>
+                                        </td>
+                                        <td>${store.janCount}</td>
+                                        <td>${store.febCount}</td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderDealerIssuePage(regionCode = 'ALL', shouldScroll = false) {
+            const container = document.getElementById('dealerIssuePages');
+            if (!container || !Object.keys(dealerIssueDistributionData).length) {
+                return;
+            }
+
+            const activeCode = dealerIssueDistributionData[regionCode] ? regionCode : 'ALL';
+            const regionMeta = dealerIssuePageMeta[activeCode] || dealerIssuePageMeta.ALL;
+            const regionData = dealerIssueDistributionData[activeCode] || { total: 0, dealers: [] };
+            const keyword = (dealerIssueState.keyword || '').trim().toLowerCase();
+            const dealers = Array.isArray(regionData.dealers) ? regionData.dealers : [];
+            const filteredDealers = keyword
+                ? dealers.filter(dealer => getDealerSearchableText(dealer).includes(keyword))
+                : dealers;
+
+            const selectedDealer = filteredDealers.find(item => item.dealer === dealerIssueState.selectedDealer) || filteredDealers[0] || null;
+            dealerIssueState.region = activeCode;
+            dealerIssueState.selectedDealer = selectedDealer ? selectedDealer.dealer : '';
+
+            const totalStores = selectedDealer ? (selectedDealer.stores || []).length : 0;
+            const navOrder = ['ALL', 'OR', 'FR-N', 'FR-C', 'FR-S', 'KIDS'];
+
+            container.innerHTML = `
+                <div class="complaint-pages-nav">
+                    ${navOrder.filter(code => dealerIssueDistributionData[code]).map(code => `
+                        <button
+                            class="complaint-page-chip ${code === activeCode ? 'active' : ''}"
+                            type="button"
+                            onclick="showDealerIssuePage('${code}', true)"
+                        >${dealerIssuePageMeta[code].label}</button>
+                    `).join('')}
+                </div>
+                <div class="complaint-page" data-dealer-page="${activeCode}">
+                    <div class="complaint-page-hero" id="${getDealerAnchorByCode(activeCode)}">
+                        <div>
+                            <h3>${regionMeta.title}</h3>
+                            <p>${regionMeta.desc}</p>
+                        </div>
+                        <div class="complaint-page-metrics">
+                            <div class="complaint-page-metric">
+                                <span>区域客诉总量</span>
+                                <strong>${regionData.count || 0}</strong>
+                            </div>
+                            <div class="complaint-page-metric">
+                                <span>经销商数</span>
+                                <strong>${regionData.dealerCount || dealers.length}</strong>
+                            </div>
+                            <div class="complaint-page-metric">
+                                <span>门店数</span>
+                                <strong>${regionData.storeCount || 0}</strong>
+                            </div>
+                            <div class="complaint-page-metric">
+                                <span>平均结案时间</span>
+                                <strong>${(regionData.avgClose || 0).toFixed(1)}天</strong>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="complaint-page-note">
+                        <span>数据来源：投诉工单_整理-for ai.xlsx</span>
+                        <span>当前区域：${regionMeta.label}</span>
+                    </div>
+                    ${selectedDealer ? `
+                        <div class="dealer-issue-summary">
+                            <div class="dealer-issue-summary-card">
+                                <span>当前经销商</span>
+                                <strong>${escapeHtml(selectedDealer.dealer)}</strong>
+                                <div class="dealer-issue-caption">客诉总量 ${selectedDealer.count} 件</div>
+                            </div>
+                            <div class="dealer-issue-summary-card">
+                                <span>门店数量</span>
+                                <strong>${totalStores}</strong>
+                                <div class="dealer-issue-caption">平均结案时间 ${(selectedDealer.avgClose || 0).toFixed(1)} 天</div>
+                            </div>
+                            <div class="dealer-issue-summary-card">
+                                <span>区经追踪率</span>
+                                <strong>${formatDealerTrackRate(selectedDealer.trackRate)}</strong>
+                                <div class="dealer-issue-caption">14天内 ${selectedDealer.closedLt14} 件 / 待处理 ${selectedDealer.pending} 件</div>
+                            </div>
+                            <div class="dealer-issue-summary-card">
+                                <span>月度对比</span>
+                                <strong>${selectedDealer.janCount} → ${selectedDealer.febCount}</strong>
+                                <div class="dealer-issue-caption">1月 / 2月客诉量对比</div>
+                            </div>
+                        </div>
+                        <p class="dealer-issue-current">当前展示 <strong>${escapeHtml(selectedDealer.dealer)}</strong> 下属门店的工单指标、追踪率和问题类型结构。</p>
+                        ${renderDealerIssueTable(selectedDealer.stores || [], activeCode)}
+                    ` : `
+                        <div class="complaint-table-card">
+                            <h4>门店结案时效</h4>
+                            <div class="complaint-table-empty">当前区域暂无可展示的经销商数据</div>
+                        </div>
+                    `}
+                </div>
+            `;
+
+            history.replaceState(null, '', `#${getDealerAnchorByCode(activeCode)}`);
+            if (shouldScroll) {
+                const section = document.getElementById('dealerIssuePages') || document.getElementById('dealer');
+                if (section) {
+                    section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            }
+        }
+
+        function updateDealerIssueKeyword(value) {
+            dealerIssueState.keyword = value || '';
+            dealerIssueState.selectedDealer = '';
+            renderDealerIssuePage(dealerIssueState.region);
+        }
+
+        function updateDealerIssueDealer(value) {
+            dealerIssueState.selectedDealer = value || '';
+            renderDealerIssuePage(dealerIssueState.region);
+        }
+
+        function showDealerIssuePage(code = 'ALL', shouldScroll = false) {
+            dealerIssueState.region = code;
+            dealerIssueState.keyword = '';
+            dealerIssueState.selectedDealer = '';
+            renderDealerIssuePage(code, shouldScroll);
+        }
+
+        function setupTocObserver() {
+            const tocLinks = Array.from(document.querySelectorAll('.toc-card'));
+            const sections = ['overview', 'analysis', 'complaints', 'dealer', 'voc', 'appendix']
+                .map(id => document.getElementById(id))
+                .filter(Boolean);
+            if (!tocLinks.length || !sections.length) {
+                return;
+            }
+
+            const linkMap = new Map(tocLinks.map(link => [link.getAttribute('href'), link]));
+            const observer = new IntersectionObserver(entries => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        tocLinks.forEach(link => link.classList.remove('active'));
+                        const link = linkMap.get(`#${entry.target.id}`);
+                        if (link) {
+                            link.classList.add('active');
+                        }
+                    }
+                });
+            }, { rootMargin: '-40% 0px -50% 0px' });
+
+            sections.forEach(section => observer.observe(section));
+        }
+
+        function renderRegionDealerDetails() {
+            for (const [regionCode, regionData] of Object.entries(regionDealerData)) {
+                regionData.dealers.forEach((dealer, dealerIndex) => {
+                    const detailsElement = document.getElementById(`${regionCode}-dealer-${dealerIndex}`);
+                    if (detailsElement) {
+                        detailsElement.innerHTML = `
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>门店</th>
+                                        <th>数量</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    ${dealer.stores.map(store => `
+                                        <tr>
+                                            <td>${store.name}</td>
+                                            <td>${store.count}</td>
+                                        </tr>
+                                    `).join('')}
+                                </tbody>
+                            </table>
+                        `;
+                    }
+                });
+            }
+        }
+
+        function toggleRegionDealerDetails(regionCode, dealerIndex) {
+            const details = document.getElementById(`${regionCode}-dealer-${dealerIndex}`);
+            details.classList.toggle('active');
+        }
+
+        function showRegion(regionId) {
+            document.querySelectorAll('.region-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            document.querySelectorAll('.region-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.getElementById(regionId).classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        const channelCtx = document.getElementById('channelChart').getContext('2d');
+        new Chart(channelCtx, {
+            type: 'doughnut',
+            data: {
+                labels: ['电话154', '黑猫34', '在线21'],
+                datasets: [{
+                    data: [154, 34, 21],
+                    backgroundColor: [
+                        chartColors.primary,
+                        chartColors.info,
+                        chartColors.warning
+                    ],
+                    borderWidth: 0
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom'
+                    },
+                    datalabels: {
+                        color: '#fff',
+                        font: {
+                            weight: 'bold',
+                            size: 14
+                        },
+                        formatter: (value, context) => {
+                            const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                            const percentage = ((value / total) * 100).toFixed(1);
+                            return percentage + '%';
+                        }
+                    }
+                }
+            }
+        });
+
+        const regionCtx = document.getElementById('regionChart').getContext('2d');
+        new Chart(regionCtx, {
+            type: 'bar',
+            data: {
+                labels: ['北区70', '中区54', '南区31', '线上37', '直营10', 'KIDS4', '不涉及3'],
+                datasets: [{
+                    label: '数量',
+                    data: [70, 54, 31, 37, 10, 4, 3],
+                    backgroundColor: chartColors.primary,
+                    borderRadius: 5
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: false
+                    },
+                    datalabels: {
+                        anchor: 'end',
+                        align: 'top',
+                        color: '#1a365d',
+                        font: {
+                            weight: 'bold',
+                            size: 12
+                        },
+                        formatter: (value) => {
+                            return value;
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true
+                    }
+                }
+            }
+        });
+
+        renderBusinessAnalysis();
+        syncBusinessAnalysisFromHash();
+        window.addEventListener('hashchange', syncBusinessAnalysisFromHash);
+        const initialComplaintMap = {
+            '#complaints-overall': 'ALL',
+            '#complaints-or': 'OR',
+            '#complaints-frn': 'FR-N',
+            '#complaints-frc': 'FR-C',
+            '#complaints-frs': 'FR-S',
+            '#complaints-kids': 'KIDS'
+        };
+        if (initialComplaintMap[window.location.hash]) {
+            window.addEventListener('load', function() {
+                const target = document.getElementById(window.location.hash.slice(1));
+                if (target) {
+                    target.scrollIntoView({ behavior: 'auto', block: 'start' });
+                }
+            }, { once: true });
+        }
+
+        const trendCtxCallChat = document.getElementById('trendChartCallChat').getContext('2d');
+        new Chart(trendCtxCallChat, {
+            type: 'bar',
+            data: {
+                labels: ['电话业务量', '在线业务量'],
+                datasets: [{
+                    label: '本期',
+                    data: [154, 21],
+                    backgroundColor: chartColors.primary,
+                    borderRadius: 5
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'top'
+                    },
+                    datalabels: {
+                        anchor: 'end',
+                        align: 'top',
+                        color: '#1a365d',
+                        font: {
+                            weight: 'bold',
+                            size: 11
+                        },
+                        formatter: (value) => {
+                            return value;
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            callback: function(value) {
+                                return value;
+                            }
+                        }
+                    }
+                }
+            }
+        });
+
+        const trendCtxWeibo = document.getElementById('trendChartWeibo').getContext('2d');
+        new Chart(trendCtxWeibo, {
+            type: 'bar',
+            data: {
+                labels: ['黑猫业务量'],
+                datasets: [{
+                    label: '本期',
+                    data: [34],
+                    backgroundColor: chartColors.primary,
+                    borderRadius: 5
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'top'
+                    },
+                    datalabels: {
+                        anchor: 'end',
+                        align: 'top',
+                        color: '#1a365d',
+                        font: {
+                            weight: 'bold',
+                            size: 11
+                        },
+                        formatter: (value) => {
+                            return value;
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            callback: function(value) {
+                                return value;
+                            }
+                        }
+                    }
+                }
+            }
+        });
+
+        const miniChartPhoneCtx = document.getElementById('miniChartPhone').getContext('2d');
+        new Chart(miniChartPhoneCtx, {
+            type: 'bar',
+            data: {
+                labels: ['本期'],
+                datasets: [{
+                    data: [154],
+                    backgroundColor: ['#48bb78'],
+                    borderRadius: 4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: false
+                    },
+                    tooltip: {
+                        enabled: true,
+                        callbacks: {
+                            label: function(context) {
+                                return context.parsed.y;
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    x: {
+                        display: false
+                    },
+                    y: {
+                        display: false
+                    }
+                }
+            }
+        });
+
+        const miniChartChatCtx = document.getElementById('miniChartChat').getContext('2d');
+        new Chart(miniChartChatCtx, {
+            type: 'bar',
+            data: {
+                labels: ['本期'],
+                datasets: [{
+                    data: [21],
+                    backgroundColor: ['#f56565'],
+                    borderRadius: 4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: false
+                    },
+                    tooltip: {
+                        enabled: true,
+                        callbacks: {
+                            label: function(context) {
+                                return context.parsed.y;
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    x: {
+                        display: false
+                    },
+                    y: {
+                        display: false
+                    }
+                }
+            }
+        });
+
+        const miniChartWeiboCtx = document.getElementById('miniChartWeibo').getContext('2d');
+        new Chart(miniChartWeiboCtx, {
+            type: 'bar',
+            data: {
+                labels: ['本期'],
+                datasets: [{
+                    data: [34],
+                    backgroundColor: ['#f56565'],
+                    borderRadius: 4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: false
+                    },
+                    tooltip: {
+                        enabled: true,
+                        callbacks: {
+                            label: function(context) {
+                                return context.parsed.y;
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    x: {
+                        display: false
+                    },
+                    y: {
+                        display: false
+                    }
+                }
+            }
+        });
+
+        function scrollToSection(sectionId) {
+            const section = document.getElementById(sectionId);
+            if (section) {
+                section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                
+                // 更新导航栏激活状态
+                document.querySelectorAll('.nav-link').forEach(link => {
+                    link.classList.remove('active');
+                });
+                event.target.closest('.nav-link').classList.add('active');
+            }
+        }
+
+        // 监听滚动事件，自动更新导航栏激活状态
+        window.addEventListener('scroll', function() {
+            const sections = ['overview', 'analysis', 'complaints', 'dealer', 'voc', 'appendix'];
+            const navLinks = document.querySelectorAll('.nav-link');
+            
+            let currentSection = '';
+            sections.forEach(sectionId => {
+                const section = document.getElementById(sectionId);
+                if (section) {
+                    const rect = section.getBoundingClientRect();
+                    if (rect.top <= 150 && rect.bottom >= 150) {
+                        currentSection = sectionId;
+                    }
+                }
+            });
+            
+            navLinks.forEach(link => {
+                link.classList.remove('active');
+                if (link.getAttribute('onclick').includes(currentSection)) {
+                    link.classList.add('active');
+                }
+            });
+        });
+
+        document.addEventListener('DOMContentLoaded', function() {
+            renderServiceOverview();
+            renderRegionDealerCards();
+            renderRegionDealerDetails();
+            renderStoreRegionData();
+            renderProgressGrid();
+            renderVocWordCloud();
+            setupTocObserver();
+            renderDealerIssuePage(dealerIssueState.region || 'ALL');
+            syncBusinessAnalysisFromHash();
+            loadAppendixData();
+        });
+
+        function loadAppendixData() {
+            fetch('appendix_region_data.json')
+                .then(response => response.json())
+                .then(data => {
+                    window.appendixData = data || {};
+                    renderAppendixData();
+                })
+                .catch(error => {
+                    console.error('Error loading appendix data:', error);
+                });
+        }
+
+        function renderAppendixData() {
+            const regions = ['OR', 'FR-N', 'FR-C', 'FR-S', 'KIDS'];
+
+            regions.forEach(region => {
+                const dealerList = document.getElementById(`dealer-list-${region}`);
+                if (!dealerList) return;
+
+                const regionData = window.appendixData?.[region] || [];
+
+                if (!regionData.length) {
+                    dealerList.innerHTML = '<div class="no-data">暂无数据</div>';
+                    return;
+                }
+
+                dealerList.innerHTML = regionData.map((dealer, index) => {
+                    const dealerName = dealer['经销商'] || dealer.name || '未命名经销商';
+                    const total = dealer['客诉量（件）'] || dealer.total || dealer.count || 0;
+                    const closeDays = dealer['结案时间'] ?? dealer.close_days ?? '-';
+                    const stores = dealer.stores || [];
+
+                    return `
+                        <div class="dealer-item" onclick="toggleDealerStores('${region}', ${index})" id="dealer-${region}-${index}">
+                            <div class="dealer-header">
+                                <div class="dealer-name">${dealerName}</div>
+                                <div class="dealer-total">${total}</div>
+                            </div>
+                            <div class="dealer-stats">
+                                <div class="dealer-stat"><span class="dealer-stat-label">结案时间:</span><span class="dealer-stat-value">${closeDays}</span></div>
+                                <div class="dealer-stat"><span class="dealer-stat-label">14天内:</span><span class="dealer-stat-value">${dealer.CLOSED_LT_14D || 0}</span></div>
+                                <div class="dealer-stat"><span class="dealer-stat-label">14天外:</span><span class="dealer-stat-value">${dealer.CLOSED_GE_14D || 0}</span></div>
+                                <div class="dealer-stat"><span class="dealer-stat-label">待处理:</span><span class="dealer-stat-value">${dealer.PENDING_NUM || 0}</span></div>
+                            </div>
+                            <div class="dealer-stores" id="stores-${region}-${index}" style="display: none;">
+                                ${renderStoresTable(stores)}
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            });
+        }
+
+        function renderStoresTable(stores) {
+            if (!stores || stores.length === 0) {
+                return '<div class="no-stores">暂无门店数据</div>';
+            }
+
+            return `
+                <table class="stores-table">
+                    <thead>
+                        <tr>
+                            <th>门店名称</th>
+                            <th>客诉量</th>
+                            <th>结案时间</th>
+                            <th>14天内</th>
+                            <th>14天外</th>
+                            <th>待处理</th>
+                            <th>服务</th>
+                            <th>质量</th>
+                            <th>退换</th>
+                            <th>会员</th>
+                            <th>发票</th>
+                            <th>电话</th>
+                            <th>其他</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${stores.map(store => `
+                            <tr>
+                                <td>${store['门店'] || store.name || '-'}</td>
+                                <td>${store['客诉量（件）'] || store.complaints || 0}</td>
+                                <td>${store['结案时间'] ?? store.close_days ?? '-'}</td>
+                                <td>${store.CLOSED_LT_14D || 0}</td>
+                                <td>${store.CLOSED_GE_14D || 0}</td>
+                                <td>${store.PENDING_NUM || 0}</td>
+                                <td>${store['STORE SERVICE']}</td>
+                                <td>${store['PRODUCT QUALITY']}</td>
+                                <td>${store['RETURN&EXCHANGE']}</td>
+                                <td>${store['MEMBER BENEFIT']}</td>
+                                <td>${store['INVOICE'] || 0}</td>
+                                <td>${store['STORE TEL']}</td>
+                                <td>${store['OTHER'] || 0}</td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            `;
+        }
+
+        function toggleRegion(region) {
+            const allCards = document.querySelectorAll('.region-card');
+            allCards.forEach(card => {
+                if (card.id === `region-card-${region}`) {
+                    card.classList.toggle('active');
+                    const content = card.querySelector('.region-card-content');
+                    if (content.style.display === 'none') {
+                        content.style.display = 'block';
+                    } else {
+                        content.style.display = 'none';
+                    }
+                } else {
+                    card.classList.remove('active');
+                    const content = card.querySelector('.region-card-content');
+                    content.style.display = 'none';
+                }
+            });
+        }
+
+        function toggleDealerStores(region, dealerIndex) {
+            const dealerItem = document.getElementById(`dealer-${region}-${dealerIndex}`);
+            const storesDiv = document.getElementById(`stores-${region}-${dealerIndex}`);
+            
+            dealerItem.classList.toggle('active');
+            
+            if (storesDiv.style.display === 'none') {
+                storesDiv.style.display = 'block';
+            } else {
+                storesDiv.style.display = 'none';
+            }
+            
+            event.stopPropagation();
+        }
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="./dashboard-editor-shared-config.js"></script>
+    <script src="./dashboard-editor-config.js"></script>
+    <script src="./dashboard-editor.js"></script>
+</body>
+</html>
+
+
+
